@@ -1,0 +1,1 @@
+config_loader_data['uhdm2rtlil/6.6.4'] = [["","net_trireg",1,"logs/uhdm2rtlil/generated/nets/6.6.4--net_trireg.sv.log.html","tests/generated/nets/6.6.4--net_trireg.sv.html"]]

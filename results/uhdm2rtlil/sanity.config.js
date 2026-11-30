@@ -1,0 +1,1 @@
+config_loader_data['uhdm2rtlil/sanity'] = [["","sanity",1,"logs/uhdm2rtlil/sanity.sv.log.html","tests/sanity.sv.html"]]

@@ -1,0 +1,1 @@
+config_loader_data['uhdm2rtlil/10.3'] = [["","proc_assignment__bad",1,"logs/uhdm2rtlil/chapter-10/10.3--proc-assignment--bad.sv.log.html","tests/chapter-10/10.3--proc-assignment--bad.sv.html"]]

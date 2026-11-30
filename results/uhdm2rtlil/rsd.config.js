@@ -1,0 +1,1 @@
+config_loader_data['uhdm2rtlil/rsd'] = [["cores","rsd",0,"logs/uhdm2rtlil/generated/rsd/rsd.sv.log.html","tests/generated/rsd/rsd.sv.html"]]

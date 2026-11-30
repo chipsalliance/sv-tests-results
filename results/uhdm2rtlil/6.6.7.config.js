@@ -1,0 +1,1 @@
+config_loader_data['uhdm2rtlil/6.6.7'] = [["","nettype",1,"logs/uhdm2rtlil/chapter-6/6.6.7--nettype.sv.log.html","tests/chapter-6/6.6.7--nettype.sv.html"]]

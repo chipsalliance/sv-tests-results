@@ -1,0 +1,1 @@
+config_loader_data['uhdm2rtlil/6.23'] = [["","localparam_type_decl",1,"logs/uhdm2rtlil/chapter-6/6.23--localparam_type_decl.sv.log.html","tests/chapter-6/6.23--localparam_type_decl.sv.html"],["","type_op_compare",0,"logs/uhdm2rtlil/chapter-6/6.23--type_op_compare.sv.log.html","tests/chapter-6/6.23--type_op_compare.sv.html"]]

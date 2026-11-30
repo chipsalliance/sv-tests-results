@@ -1,0 +1,1 @@
+config_loader_data['uhdm2rtlil/tnoc'] = [["cores","TNoC",0,"logs/uhdm2rtlil/generated/tnoc/tnoc.sv.log.html","third_party/cores/tnoc/rtl/bcm/tbcm_counter.sv.html"]]

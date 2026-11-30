@@ -1,0 +1,1 @@
+config_loader_data['uhdm2rtlil/9.2.2.2'] = [["","always_comb",1,"logs/uhdm2rtlil/chapter-9/9.2.2.2--always_comb.sv.log.html","tests/chapter-9/9.2.2.2--always_comb.sv.html"]]

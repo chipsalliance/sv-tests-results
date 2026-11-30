@@ -1,0 +1,1 @@
+config_loader_data['uhdm2rtlil/fx68k'] = [["cores","fx68k",1,"logs/uhdm2rtlil/generated/fx68k/fx68k.sv.log.html","third_party/cores/fx68k/fx68k.sv.html"]]

@@ -1,0 +1,1 @@
+config_loader_data['uhdm2rtlil/8.26.3'] = [["","type_access_extends",1,"logs/uhdm2rtlil/chapter-8/8.26.3--type_access_extends.sv.log.html","tests/chapter-8/8.26.3--type_access_extends.sv.html"]]
