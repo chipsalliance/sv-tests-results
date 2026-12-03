@@ -1,1 +1,1 @@
-config_loader_data['uhdm2rtlil/rggen'] = [["cores","RgGen",1,"logs/uhdm2rtlil/generated/rggen/rggen.sv.log.html","third_party/cores/rggen-sv-rtl/rggen_rtl_pkg.sv.html"]]
+config_loader_data['uhdm2rtlil/rggen'] = [["cores","RgGen",0,"logs/uhdm2rtlil/generated/rggen/rggen.sv.log.html","third_party/cores/rggen-sv-rtl/rggen_rtl_pkg.sv.html"]]
