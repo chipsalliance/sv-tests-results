@@ -5,14 +5,14 @@
     <link rel="stylesheet" type="text/css" href="../../../../log.css">
   </head>
   <body>
-    <header class="test-failed">
-        <a href="https://github.com/llvm/circt/tree/6001d8844f30d53ba82db99ea3171065df52fde1" target="_blank"><h1>circt-verilog</h1></a>
+    <header class="test-passed">
+        <a href="https://github.com/llvm/circt/tree/9687a1188f82d97fc854763950c353250d5e873a" target="_blank"><h1>circt-verilog</h1></a>
         <h2>sva_counter</h2>
     </header>
     <section class="property-list">
       <dl>
         <div><dt>description</dt><dd>Tests imported from yosys</dd></div>
-        <div><dt>rc</dt><dd>1 (means success: 0)</dd></div>
+        <div><dt>rc</dt><dd>0 (means success: 1)</dd></div>
         <div><dt>tags</dt><dd>yosys</dd></div>
         <div>
           <dt>incdirs</dt>
@@ -32,14 +32,85 @@
           </ul></dd>
         </div>
         <div><dt>defines</dt><dd><code></code></dd></div>
-        <div><dt>completed</dt><dd>2026-12-07 01:28:31</dd></div>
-        <div><dt>time elapsed</dt><dd>0.024s</dd></div>
-        <div><dt>ram usage</dt><dd>17388 KB</dd></div>
+        <div><dt>completed</dt><dd>2026-12-08 01:22:06</dd></div>
+        <div><dt>time elapsed</dt><dd>0.021s</dd></div>
+        <div><dt>ram usage</dt><dd>23936 KB</dd></div>
       </dl>
     </section>
     <section class="log">
       <pre></pre>
       <pre>circt-verilog -I /root/sv-tests/sv-tests/third_party/tools/yosys/tests/sva --timescale=1ns/1ns --single-unit -Wno-implicit-conv -Wno-error=index-oob -Wno-error=range-oob -Wno-error=range-width-oob --top=top <a href="../../../../tests/generated/yosys/sva_counter.sv.html" target="file-frame">tests/generated/yosys/sva_counter.sv</a> <a href="../../../../third_party/tools/yosys/tests/sva/counter.sv.html" target="file-frame">third_party/tools/yosys/tests/sva/counter.sv</a></pre>
+      <pre>module {</pre>
+      <pre>  hw.module @top(in %clk : !seq.clock, in %reset : i1, in %up : i1, in %down : i1, out cnt : i8) {</pre>
+      <pre>    %c0_i8 = hw.constant 0 : i8</pre>
+      <pre>    %c1_i8 = hw.constant 1 : i8</pre>
+      <pre>    %c2_i8 = hw.constant 2 : i8</pre>
+      <pre>    %c-1_i8 = hw.constant -1 : i8</pre>
+      <pre>    %c-3_i8 = hw.constant -3 : i8</pre>
+      <pre>    %c-5_i8 = hw.constant -5 : i8</pre>
+      <pre>    %true = hw.constant true</pre>
+      <pre>    %0 = seq.from_clock %clk</pre>
+      <pre>    %1 = comb.add %cnt, %c1_i8 : i8</pre>
+      <pre>    %2 = comb.add %cnt, %c-1_i8 : i8</pre>
+      <pre>    %3 = comb.xor %reset, %true : i1</pre>
+      <pre>    %4 = comb.and %up, %3 : i1</pre>
+      <pre>    %5 = comb.mux %4, %1, %c0_i8 : i8</pre>
+      <pre>    %6 = comb.xor %up, %true : i1</pre>
+      <pre>    %7 = comb.and %6, %3 : i1</pre>
+      <pre>    %8 = comb.and %down, %7 : i1</pre>
+      <pre>    %9 = comb.mux %8, %2, %5 : i8</pre>
+      <pre>    %10 = comb.xor %down, %true : i1</pre>
+      <pre>    %11 = comb.and %7, %10 : i1</pre>
+      <pre>    %12 = comb.mux bin %11, %cnt, %9 : i8</pre>
+      <pre>    %cnt = seq.firreg %12 clock %clk : i8</pre>
+      <pre>    %13 = ltl.past %cnt, 1 clk %0 : i8</pre>
+      <pre>    %14 = comb.add %13, %c1_i8 : i8</pre>
+      <pre>    %15 = comb.icmp eq %cnt, %14 : i8</pre>
+      <pre>    %16 = ltl.delay %true, 1, 0 : i1</pre>
+      <pre>    %17 = ltl.concat %up, %16 : i1, !ltl.sequence</pre>
+      <pre>    %18 = ltl.implication %17, %15 : !ltl.sequence, i1</pre>
+      <pre>    verif.assert %18 : !ltl.property</pre>
+      <pre>    %19 = ltl.repeat %up, 2, 0 : i1</pre>
+      <pre>    %20 = ltl.past %cnt, 2 clk %0 : i8</pre>
+      <pre>    %21 = comb.add %20, %c2_i8 : i8</pre>
+      <pre>    %22 = comb.icmp eq %cnt, %21 : i8</pre>
+      <pre>    %23 = ltl.concat %19, %16 : !ltl.sequence, !ltl.sequence</pre>
+      <pre>    %24 = ltl.implication %23, %22 : !ltl.sequence, i1</pre>
+      <pre>    verif.assert %24 : !ltl.property</pre>
+      <pre>    %25 = ltl.delay %up, 0, 0 : i1</pre>
+      <pre>    %26 = ltl.delay %up, 1, 0 : i1</pre>
+      <pre>    %27 = ltl.concat %25, %26, %16 : !ltl.sequence, !ltl.sequence, !ltl.sequence</pre>
+      <pre>    %28 = ltl.implication %27, %22 : !ltl.sequence, i1</pre>
+      <pre>    verif.assert %28 : !ltl.property</pre>
+      <pre>    %29 = ltl.implication %down, %6 : i1, i1</pre>
+      <pre>    verif.assume %29 : !ltl.property</pre>
+      <pre>    %30 = ltl.delay %down, 1, 0 : i1</pre>
+      <pre>    %31 = comb.icmp eq %cnt, %20 : i8</pre>
+      <pre>    %32 = ltl.concat %25, %30, %16 : !ltl.sequence, !ltl.sequence, !ltl.sequence</pre>
+      <pre>    %33 = ltl.implication %32, %31 : !ltl.sequence, i1</pre>
+      <pre>    verif.assert %33 : !ltl.property</pre>
+      <pre>    %34 = comb.add %13, %c-1_i8 : i8</pre>
+      <pre>    %35 = comb.icmp eq %cnt, %34 : i8</pre>
+      <pre>    %36 = ltl.concat %down, %16 : i1, !ltl.sequence</pre>
+      <pre>    %37 = ltl.implication %36, %35 : !ltl.sequence, i1</pre>
+      <pre>    verif.assert %37 : !ltl.property</pre>
+      <pre>    %38 = ltl.repeat %down, 3, 0 : i1</pre>
+      <pre>    %39 = ltl.past %cnt, 3 clk %0 : i8</pre>
+      <pre>    %40 = comb.add %39, %c-3_i8 : i8</pre>
+      <pre>    %41 = comb.icmp eq %cnt, %40 : i8</pre>
+      <pre>    %42 = ltl.concat %38, %16 : !ltl.sequence, !ltl.sequence</pre>
+      <pre>    %43 = ltl.implication %42, %41 : !ltl.sequence, i1</pre>
+      <pre>    verif.assert %43 : !ltl.property</pre>
+      <pre>    %44 = ltl.repeat %down, 5, 0 : i1</pre>
+      <pre>    %45 = ltl.past %cnt, 5 clk %0 : i8</pre>
+      <pre>    %46 = comb.add %45, %c-5_i8 : i8</pre>
+      <pre>    %47 = comb.icmp eq %cnt, %46 : i8</pre>
+      <pre>    %48 = ltl.concat %44, %16 : !ltl.sequence, !ltl.sequence</pre>
+      <pre>    %49 = ltl.implication %48, %47 : !ltl.sequence, i1</pre>
+      <pre>    verif.assert %49 : !ltl.property</pre>
+      <pre>    hw.output %cnt : i8</pre>
+      <pre>  }</pre>
+      <pre>}</pre>
       <pre></pre>
     </section>
   </body>
