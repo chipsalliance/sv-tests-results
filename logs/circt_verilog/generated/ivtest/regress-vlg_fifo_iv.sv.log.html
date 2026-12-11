@@ -6,7 +6,7 @@
   </head>
   <body>
     <header class="test-passed">
-        <a href="https://github.com/llvm/circt/tree/9687a1188f82d97fc854763950c353250d5e873a" target="_blank"><h1>circt-verilog</h1></a>
+        <a href="https://github.com/llvm/circt/tree/b387ef792032afc7fa998b019435488d138e185d" target="_blank"><h1>circt-verilog</h1></a>
         <h2>regress-vlg_fifo_iv</h2>
     </header>
     <section class="property-list">
@@ -32,9 +32,9 @@
           </ul></dd>
         </div>
         <div><dt>defines</dt><dd><code></code></dd></div>
-        <div><dt>completed</dt><dd>2026-12-10 01:28:17</dd></div>
-        <div><dt>time elapsed</dt><dd>0.032s</dd></div>
-        <div><dt>ram usage</dt><dd>25168 KB</dd></div>
+        <div><dt>completed</dt><dd>2026-12-11 01:26:52</dd></div>
+        <div><dt>time elapsed</dt><dd>0.031s</dd></div>
+        <div><dt>ram usage</dt><dd>24948 KB</dd></div>
       </dl>
     </section>
     <section class="log">
@@ -139,7 +139,6 @@
       <pre>  }</pre>
       <pre>  hw.module @test_fifo() {</pre>
       <pre>    %0 = sim.fmt.literal &#34;PASSED\0A&#34;</pre>
-      <pre>    %c0_i16 = hw.constant 0 : i16</pre>
       <pre>    %true = hw.constant true</pre>
       <pre>    %1 = llhd.constant_time &lt;10000000fs, 0d&gt;</pre>
       <pre>    %false = hw.constant false</pre>
@@ -148,7 +147,7 @@
       <pre>    %din = llhd.sig : &lt;i16&gt;</pre>
       <pre>    %readp = llhd.sig : &lt;i1&gt;</pre>
       <pre>    %writep = llhd.sig : &lt;i1&gt;</pre>
-      <pre>    %dout = llhd.sig %c0_i16 : &lt;i16&gt;</pre>
+      <pre>    %dout = llhd.net wire : &lt;i16&gt;</pre>
       <pre>    %error = llhd.sig : &lt;i1&gt;</pre>
       <pre>    %2 = llhd.prb %clk : i1</pre>
       <pre>    %3 = llhd.prb %rstp : i1</pre>
@@ -157,7 +156,7 @@
       <pre>    %6 = llhd.prb %readp : i1</pre>
       <pre>    %7 = seq.to_clock %2</pre>
       <pre>    %U1.dout, %U1.emptyp, %U1.fullp = hw.instance &#34;U1&#34; @fifo(clk: %7: !seq.clock, rstp: %3: i1, din: %4: i16, writep: %5: i1, readp: %6: i1) -&gt; (dout: i16, emptyp: i1, fullp: i1) {sv.namehint = &#34;fullp&#34;}</pre>
-      <pre>    llhd.assign %dout, %U1.dout : i16</pre>
+      <pre>    llhd.assign_net %dout, %U1.dout : i16</pre>
       <pre>    %8 = llhd.process -&gt; i1 {</pre>
       <pre>      cf.br ^bb1</pre>
       <pre>    ^bb1:  // 2 preds: ^bb0, ^bb3</pre>
@@ -170,7 +169,7 @@
       <pre>    llhd.assign %clk, %8 : i1</pre>
       <pre>    llhd.process {</pre>
       <pre>      llhd.assign %error, %false : i1</pre>
-      <pre>      llhd.call_coroutine @test1(%din, %writep, %readp, %rstp, %clk, %error, %dout) : (!llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;) -&gt; ()</pre>
+      <pre>      llhd.call_coroutine @test1(%din, %writep, %readp, %rstp, %clk, %error, %dout) : (!llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.net&lt;i16&gt;) -&gt; ()</pre>
       <pre>      %9 = llhd.prb %error : i1</pre>
       <pre>      %10 = comb.xor %9, %true : i1</pre>
       <pre>      cf.cond_br %10, ^bb1, ^bb2</pre>
@@ -183,7 +182,7 @@
       <pre>    }</pre>
       <pre>    hw.output</pre>
       <pre>  }</pre>
-      <pre>  llhd.coroutine private @read_word(%arg0: i16, %arg1: !llhd.ref&lt;i1&gt;, %arg2: !llhd.ref&lt;i1&gt;, %arg3: !llhd.ref&lt;i16&gt;, %arg4: !llhd.ref&lt;i1&gt;) {</pre>
+      <pre>  llhd.coroutine private @read_word(%arg0: i16, %arg1: !llhd.ref&lt;i1&gt;, %arg2: !llhd.ref&lt;i1&gt;, %arg3: !llhd.net&lt;i16&gt;, %arg4: !llhd.ref&lt;i1&gt;) {</pre>
       <pre>    %0 = sim.fmt.literal &#34; from FIFO\0A&#34;</pre>
       <pre>    %1 = sim.fmt.literal &#34;, Read &#34;</pre>
       <pre>    %2 = sim.fmt.literal &#34;FAILED - Expect &#34;</pre>
@@ -214,12 +213,12 @@
       <pre>  ^bb6:  // pred: ^bb5</pre>
       <pre>    llhd.wait delay %3, ^bb7</pre>
       <pre>  ^bb7:  // pred: ^bb6</pre>
-      <pre>    %13 = llhd.prb %arg3 : i16</pre>
+      <pre>    %13 = llhd.prb_net %arg3 : i16</pre>
       <pre>    %14 = comb.icmp cne %arg0, %13 : i16</pre>
       <pre>    cf.cond_br %14, ^bb8, ^bb9</pre>
       <pre>  ^bb8:  // pred: ^bb7</pre>
       <pre>    %15 = sim.fmt.hex %arg0, isUpper false specifierWidth 0 : i16</pre>
-      <pre>    %16 = llhd.prb %arg3 : i16</pre>
+      <pre>    %16 = llhd.prb_net %arg3 : i16</pre>
       <pre>    %17 = sim.fmt.hex %16, isUpper false specifierWidth 0 : i16</pre>
       <pre>    %18 = sim.fmt.concat (%2, %15, %1, %17, %0)</pre>
       <pre>    sim.proc.print %18</pre>
@@ -263,7 +262,7 @@
       <pre>    llhd.assign %arg3, %false : i1</pre>
       <pre>    llhd.return</pre>
       <pre>  }</pre>
-      <pre>  llhd.coroutine private @test1(%arg0: !llhd.ref&lt;i16&gt;, %arg1: !llhd.ref&lt;i1&gt;, %arg2: !llhd.ref&lt;i1&gt;, %arg3: !llhd.ref&lt;i1&gt;, %arg4: !llhd.ref&lt;i1&gt;, %arg5: !llhd.ref&lt;i1&gt;, %arg6: !llhd.ref&lt;i16&gt;) {</pre>
+      <pre>  llhd.coroutine private @test1(%arg0: !llhd.ref&lt;i16&gt;, %arg1: !llhd.ref&lt;i1&gt;, %arg2: !llhd.ref&lt;i1&gt;, %arg3: !llhd.ref&lt;i1&gt;, %arg4: !llhd.ref&lt;i1&gt;, %arg5: !llhd.ref&lt;i1&gt;, %arg6: !llhd.net&lt;i16&gt;) {</pre>
       <pre>    %c8_i16 = hw.constant 8 : i16</pre>
       <pre>    %c7_i16 = hw.constant 7 : i16</pre>
       <pre>    %c6_i16 = hw.constant 6 : i16</pre>
@@ -292,10 +291,10 @@
       <pre>    llhd.call_coroutine @write_word(%c4369_i16, %arg4, %arg0, %arg1) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
       <pre>    llhd.call_coroutine @write_word(%c8738_i16, %arg4, %arg0, %arg1) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
       <pre>    llhd.call_coroutine @write_word(%c13107_i16, %arg4, %arg0, %arg1) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
-      <pre>    llhd.call_coroutine @read_word(%c4369_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
-      <pre>    llhd.call_coroutine @read_word(%c8738_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
+      <pre>    llhd.call_coroutine @read_word(%c4369_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.net&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
+      <pre>    llhd.call_coroutine @read_word(%c8738_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.net&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
       <pre>    llhd.call_coroutine @write_word(%c17476_i16, %arg4, %arg0, %arg1) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
-      <pre>    llhd.call_coroutine @read_word(%c13107_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
+      <pre>    llhd.call_coroutine @read_word(%c13107_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.net&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
       <pre>    llhd.call_coroutine @write_word(%c1_i16, %arg4, %arg0, %arg1) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
       <pre>    llhd.call_coroutine @write_word(%c2_i16, %arg4, %arg0, %arg1) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
       <pre>    llhd.call_coroutine @write_word(%c3_i16, %arg4, %arg0, %arg1) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
@@ -304,13 +303,13 @@
       <pre>    llhd.call_coroutine @write_word(%c6_i16, %arg4, %arg0, %arg1) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
       <pre>    llhd.call_coroutine @write_word(%c7_i16, %arg4, %arg0, %arg1) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
       <pre>    llhd.call_coroutine @write_word(%c8_i16, %arg4, %arg0, %arg1) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
-      <pre>    llhd.call_coroutine @read_word(%c17476_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
-      <pre>    llhd.call_coroutine @read_word(%c1_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
-      <pre>    llhd.call_coroutine @read_word(%c2_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
-      <pre>    llhd.call_coroutine @read_word(%c3_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
-      <pre>    llhd.call_coroutine @read_word(%c4_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
-      <pre>    llhd.call_coroutine @read_word(%c5_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
-      <pre>    llhd.call_coroutine @read_word(%c6_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
+      <pre>    llhd.call_coroutine @read_word(%c17476_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.net&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
+      <pre>    llhd.call_coroutine @read_word(%c1_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.net&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
+      <pre>    llhd.call_coroutine @read_word(%c2_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.net&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
+      <pre>    llhd.call_coroutine @read_word(%c3_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.net&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
+      <pre>    llhd.call_coroutine @read_word(%c4_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.net&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
+      <pre>    llhd.call_coroutine @read_word(%c5_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.net&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
+      <pre>    llhd.call_coroutine @read_word(%c6_i16, %arg4, %arg2, %arg6, %arg5) : (i16, !llhd.ref&lt;i1&gt;, !llhd.ref&lt;i1&gt;, !llhd.net&lt;i16&gt;, !llhd.ref&lt;i1&gt;) -&gt; ()</pre>
       <pre>    llhd.return</pre>
       <pre>  }</pre>
       <pre>}</pre>

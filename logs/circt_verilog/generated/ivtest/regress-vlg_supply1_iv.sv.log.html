@@ -6,7 +6,7 @@
   </head>
   <body>
     <header class="test-passed">
-        <a href="https://github.com/llvm/circt/tree/9687a1188f82d97fc854763950c353250d5e873a" target="_blank"><h1>circt-verilog</h1></a>
+        <a href="https://github.com/llvm/circt/tree/b387ef792032afc7fa998b019435488d138e185d" target="_blank"><h1>circt-verilog</h1></a>
         <h2>regress-vlg_supply1_iv</h2>
     </header>
     <section class="property-list">
@@ -32,9 +32,9 @@
           </ul></dd>
         </div>
         <div><dt>defines</dt><dd><code></code></dd></div>
-        <div><dt>completed</dt><dd>2026-12-10 01:28:20</dd></div>
+        <div><dt>completed</dt><dd>2026-12-11 01:26:50</dd></div>
         <div><dt>time elapsed</dt><dd>0.012s</dd></div>
-        <div><dt>ram usage</dt><dd>24236 KB</dd></div>
+        <div><dt>ram usage</dt><dd>24228 KB</dd></div>
       </dl>
     </section>
     <section class="log">
@@ -43,10 +43,40 @@
       <pre>module {</pre>
       <pre>  hw.module @test() {</pre>
       <pre>    %0 = sim.fmt.literal &#34;PASSED\0A&#34;</pre>
-      <pre>    %1 = llhd.constant_time &lt;1000000fs, 0d&gt;</pre>
+      <pre>    %1 = sim.fmt.literal &#34;FAILED -- vdd == &#34;</pre>
+      <pre>    %2 = sim.fmt.literal &#34;\0A&#34;</pre>
+      <pre>    %3 = sim.fmt.literal &#34;FAILED -- gnd == &#34;</pre>
+      <pre>    %c0_i31 = hw.constant 0 : i31</pre>
+      <pre>    %c1_i32 = hw.constant 1 : i32</pre>
+      <pre>    %c0_i32 = hw.constant 0 : i32</pre>
+      <pre>    %4 = llhd.constant_time &lt;1000000fs, 0d&gt;</pre>
+      <pre>    %gnd = llhd.net supply0 : &lt;i1&gt;</pre>
+      <pre>    %vdd = llhd.net supply1 : &lt;i1&gt;</pre>
+      <pre>    %5 = llhd.prb_net %gnd : i1</pre>
+      <pre>    %6 = llhd.prb_net %vdd : i1</pre>
       <pre>    llhd.process {</pre>
-      <pre>      llhd.wait delay %1, ^bb1</pre>
+      <pre>      llhd.wait delay %4, ^bb1</pre>
       <pre>    ^bb1:  // pred: ^bb0</pre>
+      <pre>      %7 = comb.concat %c0_i31, %5 : i31, i1</pre>
+      <pre>      %8 = comb.icmp cne %7, %c0_i32 : i32</pre>
+      <pre>      cf.cond_br %8, ^bb2, ^bb3</pre>
+      <pre>    ^bb2:  // pred: ^bb1</pre>
+      <pre>      %9 = sim.fmt.bin %5 : i1</pre>
+      <pre>      %10 = sim.fmt.concat (%3, %9, %2)</pre>
+      <pre>      sim.proc.print %10</pre>
+      <pre>      sim.terminate success, quiet</pre>
+      <pre>      ub.unreachable</pre>
+      <pre>    ^bb3:  // pred: ^bb1</pre>
+      <pre>      %11 = comb.concat %c0_i31, %6 : i31, i1</pre>
+      <pre>      %12 = comb.icmp cne %11, %c1_i32 : i32</pre>
+      <pre>      cf.cond_br %12, ^bb4, ^bb5</pre>
+      <pre>    ^bb4:  // pred: ^bb3</pre>
+      <pre>      %13 = sim.fmt.bin %6 : i1</pre>
+      <pre>      %14 = sim.fmt.concat (%1, %13, %2)</pre>
+      <pre>      sim.proc.print %14</pre>
+      <pre>      sim.terminate success, quiet</pre>
+      <pre>      ub.unreachable</pre>
+      <pre>    ^bb5:  // pred: ^bb3</pre>
       <pre>      sim.proc.print %0</pre>
       <pre>      llhd.halt</pre>
       <pre>    }</pre>
