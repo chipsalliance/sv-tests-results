@@ -1300,7 +1300,13 @@
 <span class="normal"><a href="#l-1292">1292</a></span>
 <span class="normal"><a href="#l-1293">1293</a></span>
 <span class="normal"><a href="#l-1294">1294</a></span>
-<span class="normal"><a href="#l-1295">1295</a></span></pre></div></td><td class="code"><div><pre><span></span><a id="l-1" name="l-1"></a><span class="c1">// Copyright lowRISC contributors.</span>
+<span class="normal"><a href="#l-1295">1295</a></span>
+<span class="normal"><a href="#l-1296">1296</a></span>
+<span class="normal"><a href="#l-1297">1297</a></span>
+<span class="normal"><a href="#l-1298">1298</a></span>
+<span class="normal"><a href="#l-1299">1299</a></span>
+<span class="normal"><a href="#l-1300">1300</a></span>
+<span class="normal"><a href="#l-1301">1301</a></span></pre></div></td><td class="code"><div><pre><span></span><a id="l-1" name="l-1"></a><span class="c1">// Copyright lowRISC contributors.</span>
 <a id="l-2" name="l-2"></a><span class="c1">// Copyright 2018 ETH Zurich and University of Bologna, see also CREDITS.md.</span>
 <a id="l-3" name="l-3"></a><span class="c1">// Copyright Microsoft Corporation</span>
 <a id="l-4" name="l-4"></a><span class="c1">// Licensed under the Apache License, Version 2.0, see LICENSE for details.</span>
@@ -2574,27 +2580,33 @@
 <a id="l-1272" name="l-1272"></a><span class="w">  </span><span class="no">`ASSERT</span><span class="p">(</span><span class="n">IbexMulticycleEnableUnique</span><span class="p">,</span>
 <a id="l-1273" name="l-1273"></a><span class="w">      </span><span class="p">$</span><span class="n">onehot0</span><span class="p">({</span><span class="n">lsu_req_dec</span><span class="p">,</span><span class="w"> </span><span class="n">cheriot_lsu_req_dec</span><span class="p">,</span><span class="w"> </span><span class="n">multdiv_en_dec</span><span class="p">,</span><span class="w"> </span><span class="n">branch_in_dec</span><span class="p">,</span><span class="w"> </span><span class="n">jump_in_dec</span><span class="p">}))</span>
 <a id="l-1274" name="l-1274"></a>
-<a id="l-1275" name="l-1275"></a><span class="w">  </span><span class="c1">// Duplicated instruction flops must match</span>
-<a id="l-1276" name="l-1276"></a><span class="w">  </span><span class="c1">// === as DV environment can produce instructions with Xs in, so must use precise match that</span>
-<a id="l-1277" name="l-1277"></a><span class="w">  </span><span class="c1">// includes Xs</span>
-<a id="l-1278" name="l-1278"></a><span class="w">  </span><span class="no">`ASSERT</span><span class="p">(</span><span class="n">IbexDuplicateInstrMatch</span><span class="p">,</span><span class="w"> </span><span class="n">instr_valid_i</span><span class="w"> </span><span class="o">|-&gt;</span><span class="w"> </span><span class="n">instr_rdata_i</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="n">instr_rdata_alu_i</span><span class="p">)</span>
-<a id="l-1279" name="l-1279"></a>
-<a id="l-1280" name="l-1280"></a><span class="w">  </span><span class="c1">// Check that when ID stage is ready for next instruction FSM is in FIRST_CYCLE state the</span>
-<a id="l-1281" name="l-1281"></a><span class="w">  </span><span class="c1">// following cycle (when the new instruction may begin executing).</span>
-<a id="l-1282" name="l-1282"></a><span class="w">  </span><span class="no">`ASSERT</span><span class="p">(</span><span class="n">IbexMoveToFirstCycleWhenIdReady</span><span class="p">,</span><span class="w"> </span><span class="n">id_in_ready_o</span><span class="w"> </span><span class="o">|=&gt;</span><span class="w"> </span><span class="n">id_fsm_q</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">FIRST_CYCLE</span><span class="p">)</span>
-<a id="l-1283" name="l-1283"></a>
-<a id="l-1284" name="l-1284"></a><span class="w">  </span><span class="no">`ifdef</span><span class="w"> </span><span class="n">CHECK_MISALIGNED</span>
-<a id="l-1285" name="l-1285"></a><span class="w">  </span><span class="no">`ASSERT</span><span class="p">(</span><span class="n">IbexMisalignedMemoryAccess</span><span class="p">,</span><span class="w"> </span><span class="o">!</span><span class="n">lsu_addr_incr_req_i</span><span class="p">)</span>
-<a id="l-1286" name="l-1286"></a><span class="w">  </span><span class="no">`endif</span>
-<a id="l-1287" name="l-1287"></a>
-<a id="l-1288" name="l-1288"></a><span class="w">  </span><span class="c1">// CHERIoT isolation: when CHERIoT is disabled, all CHERIoT-specific output signals must be 0.</span>
-<a id="l-1289" name="l-1289"></a><span class="w">  </span><span class="c1">// These assertions verify the invariant relied upon by downstream modules (WB, LSU).</span>
-<a id="l-1290" name="l-1290"></a><span class="w">  </span><span class="no">`ASSERT_IF</span><span class="p">(</span><span class="n">IbexCheriotLoadDisabled</span><span class="p">,</span><span class="w">  </span><span class="o">!</span><span class="n">cheriot_load_o</span><span class="p">,</span><span class="w">         </span><span class="n">cheriot_enable_i</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">IbexMuBiOn</span><span class="p">)</span>
-<a id="l-1291" name="l-1291"></a><span class="w">  </span><span class="no">`ASSERT_IF</span><span class="p">(</span><span class="n">IbexCheriotStoreDisabled</span><span class="p">,</span><span class="w"> </span><span class="o">!</span><span class="n">cheriot_store_o</span><span class="p">,</span><span class="w">        </span><span class="n">cheriot_enable_i</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">IbexMuBiOn</span><span class="p">)</span>
-<a id="l-1292" name="l-1292"></a><span class="w">  </span><span class="no">`ASSERT_IF</span><span class="p">(</span><span class="n">IbexInstrNotCheriot</span><span class="p">,</span><span class="w">      </span><span class="o">!</span><span class="n">instr_is_cheriot_id_o</span><span class="p">,</span><span class="w">  </span><span class="n">cheriot_enable_i</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">IbexMuBiOn</span><span class="p">)</span>
-<a id="l-1293" name="l-1293"></a><span class="w">  </span><span class="no">`ASSERT_IF</span><span class="p">(</span><span class="n">IbexCheriotExecDisabled</span><span class="p">,</span><span class="w">  </span><span class="o">!</span><span class="n">cheriot_exec_id_o</span><span class="p">,</span><span class="w">      </span><span class="n">cheriot_enable_i</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">IbexMuBiOn</span><span class="p">)</span>
-<a id="l-1294" name="l-1294"></a>
-<a id="l-1295" name="l-1295"></a><span class="k">endmodule</span>
+<a id="l-1275" name="l-1275"></a><span class="w">  </span><span class="c1">// Instructions found illegal by the decoder must not write registers or CSRs, access memory or</span>
+<a id="l-1276" name="l-1276"></a><span class="w">  </span><span class="c1">// change the PC.</span>
+<a id="l-1277" name="l-1277"></a><span class="w">  </span><span class="no">`ASSERT</span><span class="p">(</span><span class="n">IbexIllegalInsnDecNoSideEffects</span><span class="p">,</span><span class="w"> </span><span class="n">illegal_insn_dec</span><span class="w"> </span><span class="o">|-&gt;</span>
+<a id="l-1278" name="l-1278"></a><span class="w">      </span><span class="o">!</span><span class="p">(</span><span class="n">rf_we_dec</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">lsu_req_dec</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">csr_access_o</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">multdiv_en_dec</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">jump_in_dec</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">jump_set_dec</span><span class="w"> </span><span class="o">||</span>
+<a id="l-1279" name="l-1279"></a><span class="w">        </span><span class="n">branch_in_dec</span><span class="p">))</span>
+<a id="l-1280" name="l-1280"></a>
+<a id="l-1281" name="l-1281"></a><span class="w">  </span><span class="c1">// Duplicated instruction flops must match</span>
+<a id="l-1282" name="l-1282"></a><span class="w">  </span><span class="c1">// === as DV environment can produce instructions with Xs in, so must use precise match that</span>
+<a id="l-1283" name="l-1283"></a><span class="w">  </span><span class="c1">// includes Xs</span>
+<a id="l-1284" name="l-1284"></a><span class="w">  </span><span class="no">`ASSERT</span><span class="p">(</span><span class="n">IbexDuplicateInstrMatch</span><span class="p">,</span><span class="w"> </span><span class="n">instr_valid_i</span><span class="w"> </span><span class="o">|-&gt;</span><span class="w"> </span><span class="n">instr_rdata_i</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="n">instr_rdata_alu_i</span><span class="p">)</span>
+<a id="l-1285" name="l-1285"></a>
+<a id="l-1286" name="l-1286"></a><span class="w">  </span><span class="c1">// Check that when ID stage is ready for next instruction FSM is in FIRST_CYCLE state the</span>
+<a id="l-1287" name="l-1287"></a><span class="w">  </span><span class="c1">// following cycle (when the new instruction may begin executing).</span>
+<a id="l-1288" name="l-1288"></a><span class="w">  </span><span class="no">`ASSERT</span><span class="p">(</span><span class="n">IbexMoveToFirstCycleWhenIdReady</span><span class="p">,</span><span class="w"> </span><span class="n">id_in_ready_o</span><span class="w"> </span><span class="o">|=&gt;</span><span class="w"> </span><span class="n">id_fsm_q</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">FIRST_CYCLE</span><span class="p">)</span>
+<a id="l-1289" name="l-1289"></a>
+<a id="l-1290" name="l-1290"></a><span class="w">  </span><span class="no">`ifdef</span><span class="w"> </span><span class="n">CHECK_MISALIGNED</span>
+<a id="l-1291" name="l-1291"></a><span class="w">  </span><span class="no">`ASSERT</span><span class="p">(</span><span class="n">IbexMisalignedMemoryAccess</span><span class="p">,</span><span class="w"> </span><span class="o">!</span><span class="n">lsu_addr_incr_req_i</span><span class="p">)</span>
+<a id="l-1292" name="l-1292"></a><span class="w">  </span><span class="no">`endif</span>
+<a id="l-1293" name="l-1293"></a>
+<a id="l-1294" name="l-1294"></a><span class="w">  </span><span class="c1">// CHERIoT isolation: when CHERIoT is disabled, all CHERIoT-specific output signals must be 0.</span>
+<a id="l-1295" name="l-1295"></a><span class="w">  </span><span class="c1">// These assertions verify the invariant relied upon by downstream modules (WB, LSU).</span>
+<a id="l-1296" name="l-1296"></a><span class="w">  </span><span class="no">`ASSERT_IF</span><span class="p">(</span><span class="n">IbexCheriotLoadDisabled</span><span class="p">,</span><span class="w">  </span><span class="o">!</span><span class="n">cheriot_load_o</span><span class="p">,</span><span class="w">         </span><span class="n">cheriot_enable_i</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">IbexMuBiOn</span><span class="p">)</span>
+<a id="l-1297" name="l-1297"></a><span class="w">  </span><span class="no">`ASSERT_IF</span><span class="p">(</span><span class="n">IbexCheriotStoreDisabled</span><span class="p">,</span><span class="w"> </span><span class="o">!</span><span class="n">cheriot_store_o</span><span class="p">,</span><span class="w">        </span><span class="n">cheriot_enable_i</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">IbexMuBiOn</span><span class="p">)</span>
+<a id="l-1298" name="l-1298"></a><span class="w">  </span><span class="no">`ASSERT_IF</span><span class="p">(</span><span class="n">IbexInstrNotCheriot</span><span class="p">,</span><span class="w">      </span><span class="o">!</span><span class="n">instr_is_cheriot_id_o</span><span class="p">,</span><span class="w">  </span><span class="n">cheriot_enable_i</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">IbexMuBiOn</span><span class="p">)</span>
+<a id="l-1299" name="l-1299"></a><span class="w">  </span><span class="no">`ASSERT_IF</span><span class="p">(</span><span class="n">IbexCheriotExecDisabled</span><span class="p">,</span><span class="w">  </span><span class="o">!</span><span class="n">cheriot_exec_id_o</span><span class="p">,</span><span class="w">      </span><span class="n">cheriot_enable_i</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">IbexMuBiOn</span><span class="p">)</span>
+<a id="l-1300" name="l-1300"></a>
+<a id="l-1301" name="l-1301"></a><span class="k">endmodule</span>
 </pre></div></td></tr></table></div>
 
   </body>

@@ -5,14 +5,14 @@
     <link rel="stylesheet" type="text/css" href="../../../../log.css">
   </head>
   <body>
-    <header class="test-failed">
-        <a href="https://github.com/llvm/circt/tree/5b5bb6811ff21bf01fa3ee84f0bae940c5c5a4ca" target="_blank"><h1>circt-verilog</h1></a>
+    <header class="test-passed">
+        <a href="https://github.com/llvm/circt/tree/4a7161813ba24a95d600287e8a74b196a0aeb425" target="_blank"><h1>circt-verilog</h1></a>
         <h2>regress-vlg_udp_dff_std_iv</h2>
     </header>
     <section class="property-list">
       <dl>
         <div><dt>description</dt><dd>Test imported from ivtest</dd></div>
-        <div><dt>rc</dt><dd>1 (means success: 0)</dd></div>
+        <div><dt>rc</dt><dd>0 (means success: 1)</dd></div>
         <div><dt>tags</dt><dd>ivtest</dd></div>
         <div>
           <dt>incdirs</dt>
@@ -32,17 +32,96 @@
           </ul></dd>
         </div>
         <div><dt>defines</dt><dd><code></code></dd></div>
-        <div><dt>completed</dt><dd>2026-12-14 01:33:08</dd></div>
-        <div><dt>time elapsed</dt><dd>0.011s</dd></div>
-        <div><dt>ram usage</dt><dd>16956 KB</dd></div>
+        <div><dt>completed</dt><dd>2026-12-15 01:26:18</dd></div>
+        <div><dt>time elapsed</dt><dd>0.016s</dd></div>
+        <div><dt>ram usage</dt><dd>24676 KB</dd></div>
       </dl>
     </section>
     <section class="log">
       <pre></pre>
       <pre>circt-verilog -I /root/sv-tests/sv-tests/third_party/tools/icarus/ivtest -I /root/sv-tests/sv-tests/third_party/tools/icarus/ivtest/ivltests --timescale=1ns/1ns --single-unit -Wno-implicit-conv -Wno-error=index-oob -Wno-error=range-oob -Wno-error=range-width-oob <a href="../../../../third_party/tools/icarus/ivtest/ivltests/udp_dff_std.v.html" target="file-frame">third_party/tools/icarus/ivtest/ivltests/udp_dff_std.v</a></pre>
-      <pre>../../../third_party/tools/icarus/ivtest/ivltests/udp_dff_std.v:76:11: error: edge-sensitive sequential user-defined primitives are not supported yet</pre>
-      <pre>primitive dff (Q, C, D, notifier);</pre>
-      <pre>          ^</pre>
+      <pre>module {</pre>
+      <pre>  hw.module @test() {</pre>
+      <pre>    %0 = sim.fmt.literal &#34; (hold 1), Q=&#34;</pre>
+      <pre>    %1 = sim.fmt.literal &#34; (hold 0), Q=&#34;</pre>
+      <pre>    %2 = sim.fmt.literal &#34;\0A&#34;</pre>
+      <pre>    %3 = sim.fmt.literal &#34;, Q=&#34;</pre>
+      <pre>    %4 = sim.fmt.literal &#34;FAILED -- D=&#34;</pre>
+      <pre>    %false = hw.constant false</pre>
+      <pre>    %true = hw.constant true</pre>
+      <pre>    %5 = llhd.constant_time &lt;1000000fs, 0d&gt;</pre>
+      <pre>    %dd = llhd.sig : &lt;i1&gt;</pre>
+      <pre>    %notifier = llhd.sig : &lt;i1&gt;</pre>
+      <pre>    %6 = llhd.prb %dd : i1</pre>
+      <pre>    %7 = llhd.prb %notifier : i1</pre>
+      <pre>    %8 = seq.to_clock %9#2</pre>
+      <pre>    %d1.Q = hw.instance &#34;d1&#34; @dff(C: %8: !seq.clock, D: %6: i1, notifier: %7: i1) -&gt; (Q: i1)</pre>
+      <pre>    %9:3 = llhd.process -&gt; i1, i1, i1 {</pre>
+      <pre>      llhd.wait yield (%false, %true, %false : i1, i1, i1), delay %5, ^bb1</pre>
+      <pre>    ^bb1:  // pred: ^bb0</pre>
+      <pre>      llhd.wait yield (%false, %false, %true : i1, i1, i1), delay %5, ^bb2</pre>
+      <pre>    ^bb2:  // pred: ^bb1</pre>
+      <pre>      %10 = comb.icmp cne %d1.Q, %false : i1</pre>
+      <pre>      cf.cond_br %10, ^bb3, ^bb4</pre>
+      <pre>    ^bb3:  // pred: ^bb2</pre>
+      <pre>      %11 = sim.fmt.bin %6 : i1</pre>
+      <pre>      %12 = sim.fmt.bin %d1.Q : i1</pre>
+      <pre>      %13 = sim.fmt.concat (%4, %11, %3, %12, %2)</pre>
+      <pre>      sim.proc.print %13</pre>
+      <pre>      sim.terminate success, quiet</pre>
+      <pre>      ub.unreachable</pre>
+      <pre>    ^bb4:  // pred: ^bb2</pre>
+      <pre>      llhd.wait yield (%true, %true, %false : i1, i1, i1), delay %5, ^bb5</pre>
+      <pre>    ^bb5:  // pred: ^bb4</pre>
+      <pre>      cf.cond_br %10, ^bb6, ^bb7</pre>
+      <pre>    ^bb6:  // pred: ^bb5</pre>
+      <pre>      %14 = sim.fmt.bin %6 : i1</pre>
+      <pre>      %15 = sim.fmt.bin %d1.Q : i1</pre>
+      <pre>      %16 = sim.fmt.concat (%4, %14, %1, %15, %2)</pre>
+      <pre>      sim.proc.print %16</pre>
+      <pre>      sim.terminate success, quiet</pre>
+      <pre>      ub.unreachable</pre>
+      <pre>    ^bb7:  // pred: ^bb5</pre>
+      <pre>      llhd.wait yield (%false, %false, %true : i1, i1, i1), delay %5, ^bb8</pre>
+      <pre>    ^bb8:  // pred: ^bb7</pre>
+      <pre>      %17 = comb.icmp cne %d1.Q, %true : i1</pre>
+      <pre>      cf.cond_br %17, ^bb9, ^bb10</pre>
+      <pre>    ^bb9:  // pred: ^bb8</pre>
+      <pre>      %18 = sim.fmt.bin %6 : i1</pre>
+      <pre>      %19 = sim.fmt.bin %d1.Q : i1</pre>
+      <pre>      %20 = sim.fmt.concat (%4, %18, %3, %19, %2)</pre>
+      <pre>      sim.proc.print %20</pre>
+      <pre>      sim.terminate success, quiet</pre>
+      <pre>      ub.unreachable</pre>
+      <pre>    ^bb10:  // pred: ^bb8</pre>
+      <pre>      llhd.wait yield (%false, %true, %false : i1, i1, i1), delay %5, ^bb11</pre>
+      <pre>    ^bb11:  // pred: ^bb10</pre>
+      <pre>      cf.cond_br %17, ^bb12, ^bb13</pre>
+      <pre>    ^bb12:  // pred: ^bb11</pre>
+      <pre>      %21 = sim.fmt.bin %6 : i1</pre>
+      <pre>      %22 = sim.fmt.bin %d1.Q : i1</pre>
+      <pre>      %23 = sim.fmt.concat (%4, %21, %0, %22, %2)</pre>
+      <pre>      sim.proc.print %23</pre>
+      <pre>      sim.terminate success, quiet</pre>
+      <pre>      ub.unreachable</pre>
+      <pre>    ^bb13:  // pred: ^bb11</pre>
+      <pre>      llhd.wait yield (%false, %false, %true : i1, i1, i1), delay %5, ^bb14</pre>
+      <pre>    ^bb14:  // pred: ^bb13</pre>
+      <pre>      %24 = sim.fmt.bin %6 : i1</pre>
+      <pre>      %25 = sim.fmt.bin %d1.Q : i1</pre>
+      <pre>      %26 = sim.fmt.concat (%4, %24, %3, %25, %2)</pre>
+      <pre>      sim.proc.print %26</pre>
+      <pre>      sim.terminate success, quiet</pre>
+      <pre>      ub.unreachable</pre>
+      <pre>    }</pre>
+      <pre>    llhd.assign %dd, %9#0 if %9#1 : i1</pre>
+      <pre>    hw.output</pre>
+      <pre>  }</pre>
+      <pre>  hw.module @dff(out Q : i1, in %C : !seq.clock, in %D : i1, in %notifier : i1) {</pre>
+      <pre>    %Q = seq.firreg %D clock %C preset 0 : i1</pre>
+      <pre>    hw.output %Q : i1</pre>
+      <pre>  }</pre>
+      <pre>}</pre>
       <pre></pre>
     </section>
   </body>
