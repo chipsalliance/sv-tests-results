@@ -568,7 +568,10 @@
 <span class="normal"><a href="#l-560">560</a></span>
 <span class="normal"><a href="#l-561">561</a></span>
 <span class="normal"><a href="#l-562">562</a></span>
-<span class="normal"><a href="#l-563">563</a></span></pre></div></td><td class="code"><div><pre><span></span><a id="l-1" name="l-1"></a><span class="c1">// Copyright (c) 2018 ETH Zurich and University of Bologna.</span>
+<span class="normal"><a href="#l-563">563</a></span>
+<span class="normal"><a href="#l-564">564</a></span>
+<span class="normal"><a href="#l-565">565</a></span>
+<span class="normal"><a href="#l-566">566</a></span></pre></div></td><td class="code"><div><pre><span></span><a id="l-1" name="l-1"></a><span class="c1">// Copyright (c) 2018 ETH Zurich and University of Bologna.</span>
 <a id="l-2" name="l-2"></a><span class="c1">// Copyright (c) 2021 Thales.</span>
 <a id="l-3" name="l-3"></a><span class="c1">// Copyright (c) 2022 Bruno Sá and Zero-Day Labs.</span>
 <a id="l-4" name="l-4"></a><span class="c1">// Copyright (c) 2024 PlanV Technology</span>
@@ -1117,20 +1120,23 @@
 <a id="l-547" name="l-547"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
 <a id="l-548" name="l-548"></a><span class="w">  </span><span class="k">endfunction</span>
 <a id="l-549" name="l-549"></a>
-<a id="l-550" name="l-550"></a><span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="k">property</span><span class="w"> </span><span class="p">(@(</span><span class="k">posedge</span><span class="w"> </span><span class="n">clk_i</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="n">countSetBits</span><span class="p">(</span><span class="n">lu_hit</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">))</span>
-<a id="l-551" name="l-551"></a><span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="k">begin</span>
-<a id="l-552" name="l-552"></a><span class="w">    </span><span class="p">$</span><span class="n">error</span><span class="p">(</span><span class="s">"More then one hit in TLB!"</span><span class="p">);</span>
-<a id="l-553" name="l-553"></a><span class="w">    </span><span class="p">$</span><span class="n">stop</span><span class="p">();</span>
-<a id="l-554" name="l-554"></a><span class="w">  </span><span class="k">end</span>
-<a id="l-555" name="l-555"></a><span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="k">property</span><span class="w"> </span><span class="p">(@(</span><span class="k">posedge</span><span class="w"> </span><span class="n">clk_i</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="n">countSetBits</span><span class="p">(</span><span class="n">replace_en</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">))</span>
-<a id="l-556" name="l-556"></a><span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="k">begin</span>
-<a id="l-557" name="l-557"></a><span class="w">    </span><span class="p">$</span><span class="n">error</span><span class="p">(</span><span class="s">"More then one TLB entry selected for next replace!"</span><span class="p">);</span>
-<a id="l-558" name="l-558"></a><span class="w">    </span><span class="p">$</span><span class="n">stop</span><span class="p">();</span>
-<a id="l-559" name="l-559"></a><span class="w">  </span><span class="k">end</span>
-<a id="l-560" name="l-560"></a>
-<a id="l-561" name="l-561"></a><span class="w">  </span><span class="c1">//pragma translate_on</span>
-<a id="l-562" name="l-562"></a>
-<a id="l-563" name="l-563"></a><span class="k">endmodule</span>
+<a id="l-550" name="l-550"></a><span class="w">  </span><span class="c1">// Several entries can match a translated lookup: an entry of a page later</span>
+<a id="l-551" name="l-551"></a><span class="w">  </span><span class="c1">// mapped by a superpage, or made global, stays valid until SFENCE.VMA. The</span>
+<a id="l-552" name="l-552"></a><span class="w">  </span><span class="c1">// privileged spec allows either translation. The highest-index matching entry</span>
+<a id="l-553" name="l-553"></a><span class="w">  </span><span class="c1">// is used. With both stages off, a lookup ignores the ASID and its result is</span>
+<a id="l-554" name="l-554"></a><span class="w">  </span><span class="c1">// not used.</span>
+<a id="l-555" name="l-555"></a><span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="k">property</span><span class="w"> </span><span class="p">(@(</span><span class="k">posedge</span><span class="w"> </span><span class="n">clk_i</span><span class="p">)</span>
+<a id="l-556" name="l-556"></a><span class="w">      </span><span class="o">!</span><span class="p">(</span><span class="n">lu_access_i</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">s_st_enbl_i</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">g_st_enbl_i</span><span class="p">))</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">countSetBits</span><span class="p">(</span><span class="n">lu_hit</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">))</span>
+<a id="l-557" name="l-557"></a><span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="p">$</span><span class="n">warning</span><span class="p">(</span><span class="s">"More than one hit in TLB"</span><span class="p">);</span>
+<a id="l-558" name="l-558"></a><span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="k">property</span><span class="w"> </span><span class="p">(@(</span><span class="k">posedge</span><span class="w"> </span><span class="n">clk_i</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="n">countSetBits</span><span class="p">(</span><span class="n">replace_en</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">))</span>
+<a id="l-559" name="l-559"></a><span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="k">begin</span>
+<a id="l-560" name="l-560"></a><span class="w">    </span><span class="p">$</span><span class="n">error</span><span class="p">(</span><span class="s">"More then one TLB entry selected for next replace!"</span><span class="p">);</span>
+<a id="l-561" name="l-561"></a><span class="w">    </span><span class="p">$</span><span class="n">stop</span><span class="p">();</span>
+<a id="l-562" name="l-562"></a><span class="w">  </span><span class="k">end</span>
+<a id="l-563" name="l-563"></a>
+<a id="l-564" name="l-564"></a><span class="w">  </span><span class="c1">//pragma translate_on</span>
+<a id="l-565" name="l-565"></a>
+<a id="l-566" name="l-566"></a><span class="k">endmodule</span>
 </pre></div></td></tr></table></div>
 
   </body>
