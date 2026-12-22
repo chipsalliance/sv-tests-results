@@ -536,7 +536,13 @@
 <span class="normal"><a href="#l-528">528</a></span>
 <span class="normal"><a href="#l-529">529</a></span>
 <span class="normal"><a href="#l-530">530</a></span>
-<span class="normal"><a href="#l-531">531</a></span></pre></div></td><td class="code"><div><pre><span></span><a id="l-1" name="l-1"></a><span class="c1">// Copyright 2018 ETH Zurich and University of Bologna.</span>
+<span class="normal"><a href="#l-531">531</a></span>
+<span class="normal"><a href="#l-532">532</a></span>
+<span class="normal"><a href="#l-533">533</a></span>
+<span class="normal"><a href="#l-534">534</a></span>
+<span class="normal"><a href="#l-535">535</a></span>
+<span class="normal"><a href="#l-536">536</a></span>
+<span class="normal"><a href="#l-537">537</a></span></pre></div></td><td class="code"><div><pre><span></span><a id="l-1" name="l-1"></a><span class="c1">// Copyright 2018 ETH Zurich and University of Bologna.</span>
 <a id="l-2" name="l-2"></a><span class="c1">// Copyright and related rights are licensed under the Solderpad Hardware</span>
 <a id="l-3" name="l-3"></a><span class="c1">// License, Version 0.51 (the "License"); you may not use this file except in</span>
 <a id="l-4" name="l-4"></a><span class="c1">// compliance with the License.  You may obtain a copy of the License at</span>
@@ -1029,44 +1035,50 @@
 <a id="l-491" name="l-491"></a><span class="w">  </span><span class="p">);</span>
 <a id="l-492" name="l-492"></a>
 <a id="l-493" name="l-493"></a><span class="w">  </span><span class="c1">// pragma translate_off</span>
-<a id="l-494" name="l-494"></a><span class="w">  </span><span class="n">push_within_push_ports</span><span class="w"> </span><span class="o">:</span>
-<a id="l-495" name="l-495"></a><span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="k">property</span><span class="w"> </span><span class="p">(@(</span><span class="k">posedge</span><span class="w"> </span><span class="n">clk_i</span><span class="p">)</span><span class="w"> </span><span class="k">disable</span><span class="w"> </span><span class="k">iff</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">rst_ni</span><span class="p">)</span>
-<a id="l-496" name="l-496"></a><span class="w">      </span><span class="p">(</span><span class="n">queue_push</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">CVA6Cfg</span><span class="p">.</span><span class="n">NrInstrQueuePushPort</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="m">'0</span><span class="p">)</span>
-<a id="l-497" name="l-497"></a><span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="p">$</span><span class="n">error</span><span class="p">(</span><span class="s">"[frontend] instruction pushed beyond the push ports of the queue"</span><span class="p">);</span>
-<a id="l-498" name="l-498"></a>
-<a id="l-499" name="l-499"></a><span class="w">  </span><span class="c1">// Out of a flush, a fetch block returned is one the realigner has room</span>
-<a id="l-500" name="l-500"></a><span class="w">  </span><span class="c1">// for: a refused block is dropped by the fetch interface and fetched</span>
-<a id="l-501" name="l-501"></a><span class="w">  </span><span class="c1">// again, it reaches neither the realigner nor the row store of the</span>
-<a id="l-502" name="l-502"></a><span class="w">  </span><span class="c1">// predictor</span>
-<a id="l-503" name="l-503"></a><span class="w">  </span><span class="n">push_is_ready</span><span class="w"> </span><span class="o">:</span>
-<a id="l-504" name="l-504"></a><span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="k">property</span><span class="w"> </span><span class="p">(@(</span><span class="k">posedge</span><span class="w"> </span><span class="n">clk_i</span><span class="p">)</span><span class="w"> </span><span class="k">disable</span><span class="w"> </span><span class="k">iff</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">rst_ni</span><span class="p">)</span>
-<a id="l-505" name="l-505"></a><span class="w">      </span><span class="n">fetch_rsp_valid</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">flush_realign</span><span class="w"> </span><span class="o">|-&gt;</span><span class="w"> </span><span class="n">fetch_rsp_ready</span><span class="p">)</span>
-<a id="l-506" name="l-506"></a><span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="p">$</span><span class="n">error</span><span class="p">(</span><span class="s">"[frontend] fetch block returned while the realigner refuses it"</span><span class="p">);</span>
-<a id="l-507" name="l-507"></a>
-<a id="l-508" name="l-508"></a><span class="w">  </span><span class="c1">// A fetch block pushed is the fetch in flight, whose row the predictor</span>
-<a id="l-509" name="l-509"></a><span class="w">  </span><span class="c1">// reads in the same cycle and stores with the block (a fault carries no</span>
-<a id="l-510" name="l-510"></a><span class="w">  </span><span class="c1">// instruction to predict)</span>
-<a id="l-511" name="l-511"></a><span class="w">  </span><span class="n">push_is_lookup</span><span class="w"> </span><span class="o">:</span>
-<a id="l-512" name="l-512"></a><span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="k">property</span><span class="w"> </span><span class="p">(@(</span><span class="k">posedge</span><span class="w"> </span><span class="n">clk_i</span><span class="p">)</span><span class="w"> </span><span class="k">disable</span><span class="w"> </span><span class="k">iff</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">rst_ni</span><span class="p">)</span>
-<a id="l-513" name="l-513"></a><span class="w">      </span><span class="n">fetch_rsp_valid</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">fetch_rsp_ex_valid</span><span class="w"> </span><span class="o">|-&gt;</span><span class="w"> </span><span class="n">fetch_rsp_vaddr</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">fetch_inflight_vaddr</span><span class="p">)</span>
-<a id="l-514" name="l-514"></a><span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="p">$</span><span class="n">error</span><span class="p">(</span><span class="s">"[frontend] fetch block pushed is not the one whose row is read"</span><span class="p">);</span>
-<a id="l-515" name="l-515"></a>
-<a id="l-516" name="l-516"></a><span class="w">  </span><span class="c1">// The BTB rows in the row store are not updated: a BTB update comes with</span>
-<a id="l-517" name="l-517"></a><span class="w">  </span><span class="c1">// a misprediction, which empties the realigner</span>
-<a id="l-518" name="l-518"></a><span class="w">  </span><span class="n">btb_update_flushes_realign</span><span class="w"> </span><span class="o">:</span>
-<a id="l-519" name="l-519"></a><span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="k">property</span><span class="w"> </span><span class="p">(@(</span><span class="k">posedge</span><span class="w"> </span><span class="n">clk_i</span><span class="p">)</span><span class="w"> </span><span class="k">disable</span><span class="w"> </span><span class="k">iff</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">rst_ni</span><span class="p">)</span>
-<a id="l-520" name="l-520"></a><span class="w">      </span><span class="n">resolved_branch_i</span><span class="p">.</span><span class="n">is_mispredict</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">resolved_branch_i</span><span class="p">.</span><span class="n">cf_type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">ariane_pkg</span><span class="o">::</span><span class="n">JumpR</span>
-<a id="l-521" name="l-521"></a><span class="w">      </span><span class="o">|-&gt;</span><span class="w"> </span><span class="n">flush_realign</span><span class="p">)</span>
-<a id="l-522" name="l-522"></a><span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="p">$</span><span class="n">error</span><span class="p">(</span><span class="s">"[frontend] BTB updated while the realigner keeps its blocks"</span><span class="p">);</span>
-<a id="l-523" name="l-523"></a>
-<a id="l-524" name="l-524"></a><span class="w">  </span><span class="c1">// Nor are they reset: a flush of the predictors comes with a flush of the</span>
-<a id="l-525" name="l-525"></a><span class="w">  </span><span class="c1">// realigner</span>
-<a id="l-526" name="l-526"></a><span class="w">  </span><span class="n">flush_bp_flushes_realign</span><span class="w"> </span><span class="o">:</span>
-<a id="l-527" name="l-527"></a><span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="k">property</span><span class="w"> </span><span class="p">(@(</span><span class="k">posedge</span><span class="w"> </span><span class="n">clk_i</span><span class="p">)</span><span class="w"> </span><span class="k">disable</span><span class="w"> </span><span class="k">iff</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">rst_ni</span><span class="p">)</span><span class="w"> </span><span class="n">flush_bp_i</span><span class="w"> </span><span class="o">|-&gt;</span><span class="w"> </span><span class="n">flush_realign</span><span class="p">)</span>
-<a id="l-528" name="l-528"></a><span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="p">$</span><span class="n">error</span><span class="p">(</span><span class="s">"[frontend] predictors flushed while the realigner keeps its blocks"</span><span class="p">);</span>
-<a id="l-529" name="l-529"></a><span class="w">  </span><span class="c1">// pragma translate_on</span>
-<a id="l-530" name="l-530"></a>
-<a id="l-531" name="l-531"></a><span class="k">endmodule</span>
+<a id="l-494" name="l-494"></a><span class="w">  </span><span class="c1">// The queue takes NrInstrQueuePushPort push ports; the realigner may present</span>
+<a id="l-495" name="l-495"></a><span class="w">  </span><span class="c1">// NrInstrRealignPort of them. Only when the realigner can present more than</span>
+<a id="l-496" name="l-496"></a><span class="w">  </span><span class="c1">// the queue takes is there a bit that could be pushed beyond the push ports,</span>
+<a id="l-497" name="l-497"></a><span class="w">  </span><span class="c1">// so the check (and the shift it contains) only exists then.</span>
+<a id="l-498" name="l-498"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">CVA6Cfg</span><span class="p">.</span><span class="n">NrInstrRealignPort</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">CVA6Cfg</span><span class="p">.</span><span class="n">NrInstrQueuePushPort</span><span class="p">)</span><span class="w"> </span><span class="k">begin</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">gen_push_ports_check</span>
+<a id="l-499" name="l-499"></a><span class="w">    </span><span class="n">push_within_push_ports</span><span class="w"> </span><span class="o">:</span>
+<a id="l-500" name="l-500"></a><span class="w">    </span><span class="k">assert</span><span class="w"> </span><span class="k">property</span><span class="w"> </span><span class="p">(@(</span><span class="k">posedge</span><span class="w"> </span><span class="n">clk_i</span><span class="p">)</span><span class="w"> </span><span class="k">disable</span><span class="w"> </span><span class="k">iff</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">rst_ni</span><span class="p">)</span>
+<a id="l-501" name="l-501"></a><span class="w">        </span><span class="p">(</span><span class="n">queue_push</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">CVA6Cfg</span><span class="p">.</span><span class="n">NrInstrQueuePushPort</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="m">'0</span><span class="p">)</span>
+<a id="l-502" name="l-502"></a><span class="w">    </span><span class="k">else</span><span class="w"> </span><span class="p">$</span><span class="n">error</span><span class="p">(</span><span class="s">"[frontend] instruction pushed beyond the push ports of the queue"</span><span class="p">);</span>
+<a id="l-503" name="l-503"></a><span class="w">  </span><span class="k">end</span>
+<a id="l-504" name="l-504"></a>
+<a id="l-505" name="l-505"></a><span class="w">  </span><span class="c1">// Out of a flush, a fetch block returned is one the realigner has room</span>
+<a id="l-506" name="l-506"></a><span class="w">  </span><span class="c1">// for: a refused block is dropped by the fetch interface and fetched</span>
+<a id="l-507" name="l-507"></a><span class="w">  </span><span class="c1">// again, it reaches neither the realigner nor the row store of the</span>
+<a id="l-508" name="l-508"></a><span class="w">  </span><span class="c1">// predictor</span>
+<a id="l-509" name="l-509"></a><span class="w">  </span><span class="n">push_is_ready</span><span class="w"> </span><span class="o">:</span>
+<a id="l-510" name="l-510"></a><span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="k">property</span><span class="w"> </span><span class="p">(@(</span><span class="k">posedge</span><span class="w"> </span><span class="n">clk_i</span><span class="p">)</span><span class="w"> </span><span class="k">disable</span><span class="w"> </span><span class="k">iff</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">rst_ni</span><span class="p">)</span>
+<a id="l-511" name="l-511"></a><span class="w">      </span><span class="n">fetch_rsp_valid</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">flush_realign</span><span class="w"> </span><span class="o">|-&gt;</span><span class="w"> </span><span class="n">fetch_rsp_ready</span><span class="p">)</span>
+<a id="l-512" name="l-512"></a><span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="p">$</span><span class="n">error</span><span class="p">(</span><span class="s">"[frontend] fetch block returned while the realigner refuses it"</span><span class="p">);</span>
+<a id="l-513" name="l-513"></a>
+<a id="l-514" name="l-514"></a><span class="w">  </span><span class="c1">// A fetch block pushed is the fetch in flight, whose row the predictor</span>
+<a id="l-515" name="l-515"></a><span class="w">  </span><span class="c1">// reads in the same cycle and stores with the block (a fault carries no</span>
+<a id="l-516" name="l-516"></a><span class="w">  </span><span class="c1">// instruction to predict)</span>
+<a id="l-517" name="l-517"></a><span class="w">  </span><span class="n">push_is_lookup</span><span class="w"> </span><span class="o">:</span>
+<a id="l-518" name="l-518"></a><span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="k">property</span><span class="w"> </span><span class="p">(@(</span><span class="k">posedge</span><span class="w"> </span><span class="n">clk_i</span><span class="p">)</span><span class="w"> </span><span class="k">disable</span><span class="w"> </span><span class="k">iff</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">rst_ni</span><span class="p">)</span>
+<a id="l-519" name="l-519"></a><span class="w">      </span><span class="n">fetch_rsp_valid</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">fetch_rsp_ex_valid</span><span class="w"> </span><span class="o">|-&gt;</span><span class="w"> </span><span class="n">fetch_rsp_vaddr</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">fetch_inflight_vaddr</span><span class="p">)</span>
+<a id="l-520" name="l-520"></a><span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="p">$</span><span class="n">error</span><span class="p">(</span><span class="s">"[frontend] fetch block pushed is not the one whose row is read"</span><span class="p">);</span>
+<a id="l-521" name="l-521"></a>
+<a id="l-522" name="l-522"></a><span class="w">  </span><span class="c1">// The BTB rows in the row store are not updated: a BTB update comes with</span>
+<a id="l-523" name="l-523"></a><span class="w">  </span><span class="c1">// a misprediction, which empties the realigner</span>
+<a id="l-524" name="l-524"></a><span class="w">  </span><span class="n">btb_update_flushes_realign</span><span class="w"> </span><span class="o">:</span>
+<a id="l-525" name="l-525"></a><span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="k">property</span><span class="w"> </span><span class="p">(@(</span><span class="k">posedge</span><span class="w"> </span><span class="n">clk_i</span><span class="p">)</span><span class="w"> </span><span class="k">disable</span><span class="w"> </span><span class="k">iff</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">rst_ni</span><span class="p">)</span>
+<a id="l-526" name="l-526"></a><span class="w">      </span><span class="n">resolved_branch_i</span><span class="p">.</span><span class="n">is_mispredict</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">resolved_branch_i</span><span class="p">.</span><span class="n">cf_type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">ariane_pkg</span><span class="o">::</span><span class="n">JumpR</span>
+<a id="l-527" name="l-527"></a><span class="w">      </span><span class="o">|-&gt;</span><span class="w"> </span><span class="n">flush_realign</span><span class="p">)</span>
+<a id="l-528" name="l-528"></a><span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="p">$</span><span class="n">error</span><span class="p">(</span><span class="s">"[frontend] BTB updated while the realigner keeps its blocks"</span><span class="p">);</span>
+<a id="l-529" name="l-529"></a>
+<a id="l-530" name="l-530"></a><span class="w">  </span><span class="c1">// Nor are they reset: a flush of the predictors comes with a flush of the</span>
+<a id="l-531" name="l-531"></a><span class="w">  </span><span class="c1">// realigner</span>
+<a id="l-532" name="l-532"></a><span class="w">  </span><span class="n">flush_bp_flushes_realign</span><span class="w"> </span><span class="o">:</span>
+<a id="l-533" name="l-533"></a><span class="w">  </span><span class="k">assert</span><span class="w"> </span><span class="k">property</span><span class="w"> </span><span class="p">(@(</span><span class="k">posedge</span><span class="w"> </span><span class="n">clk_i</span><span class="p">)</span><span class="w"> </span><span class="k">disable</span><span class="w"> </span><span class="k">iff</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">rst_ni</span><span class="p">)</span><span class="w"> </span><span class="n">flush_bp_i</span><span class="w"> </span><span class="o">|-&gt;</span><span class="w"> </span><span class="n">flush_realign</span><span class="p">)</span>
+<a id="l-534" name="l-534"></a><span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="p">$</span><span class="n">error</span><span class="p">(</span><span class="s">"[frontend] predictors flushed while the realigner keeps its blocks"</span><span class="p">);</span>
+<a id="l-535" name="l-535"></a><span class="w">  </span><span class="c1">// pragma translate_on</span>
+<a id="l-536" name="l-536"></a>
+<a id="l-537" name="l-537"></a><span class="k">endmodule</span>
 </pre></div></td></tr></table></div>
 
   </body>
