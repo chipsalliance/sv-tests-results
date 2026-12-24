@@ -655,7 +655,16 @@
 <span class="normal"><a href="#l-647">647</a></span>
 <span class="normal"><a href="#l-648">648</a></span>
 <span class="normal"><a href="#l-649">649</a></span>
-<span class="normal"><a href="#l-650">650</a></span></pre></div></td><td class="code"><div><pre><span></span><a id="l-1" name="l-1"></a><span class="c1">//</span>
+<span class="normal"><a href="#l-650">650</a></span>
+<span class="normal"><a href="#l-651">651</a></span>
+<span class="normal"><a href="#l-652">652</a></span>
+<span class="normal"><a href="#l-653">653</a></span>
+<span class="normal"><a href="#l-654">654</a></span>
+<span class="normal"><a href="#l-655">655</a></span>
+<span class="normal"><a href="#l-656">656</a></span>
+<span class="normal"><a href="#l-657">657</a></span>
+<span class="normal"><a href="#l-658">658</a></span>
+<span class="normal"><a href="#l-659">659</a></span></pre></div></td><td class="code"><div><pre><span></span><a id="l-1" name="l-1"></a><span class="c1">//</span>
 <a id="l-2" name="l-2"></a><span class="c1">// Paul Gao 03/2019</span>
 <a id="l-3" name="l-3"></a><span class="c1">// </span>
 <a id="l-4" name="l-4"></a><span class="c1">// This module is a special version bsg_channel_tunnel that accepts wormhole packet</span>
@@ -1214,97 +1223,106 @@
 <a id="l-557" name="l-557"></a><span class="w">    </span><span class="kt">logic</span><span class="w"> </span><span class="p">[</span><span class="n">width_p</span><span class="o">-</span><span class="mi">1</span><span class="o">:</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="n">ififo_data_lo</span><span class="p">;</span>
 <a id="l-558" name="l-558"></a><span class="w">    </span>
 <a id="l-559" name="l-559"></a><span class="w">    </span><span class="c1">// This large fifo holds all data flits received from sender.</span>
-<a id="l-560" name="l-560"></a><span class="w">    </span><span class="c1">// All wormhole header flits are stored inside bsg_channel_tunnel, so</span>
-<a id="l-561" name="l-561"></a><span class="w">    </span><span class="c1">// the size of ififo should be ((max_num_flits-1) * remote_credits_p), which</span>
-<a id="l-562" name="l-562"></a><span class="w">    </span><span class="c1">// is exactly (max_payload_flits_p * remote_credits_p).</span>
-<a id="l-563" name="l-563"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">use_pseudo_large_fifo_p</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
-<a id="l-564" name="l-564"></a><span class="w">      </span><span class="k">begin</span><span class="o">:</span><span class="w"> </span><span class="n">use_large</span>
-<a id="l-565" name="l-565"></a><span class="w">        </span><span class="n">bsg_fifo_1r1w_large</span><span class="w"> </span>
-<a id="l-566" name="l-566"></a><span class="w">       </span><span class="p">#(.</span><span class="n">width_p</span><span class="p">(</span><span class="n">width_p</span><span class="p">)</span>
-<a id="l-567" name="l-567"></a><span class="w">        </span><span class="p">,.</span><span class="n">els_p</span><span class="w">  </span><span class="p">(</span><span class="n">remote_credits_p</span><span class="o">*</span><span class="n">max_payload_flits_p</span><span class="p">)</span>
-<a id="l-568" name="l-568"></a><span class="w">        </span><span class="p">)</span><span class="w"> </span><span class="n">ififo</span>
-<a id="l-569" name="l-569"></a><span class="w">        </span><span class="p">(.</span><span class="n">clk_i</span><span class="w">      </span><span class="p">(</span><span class="n">clk_i</span><span class="p">)</span>
-<a id="l-570" name="l-570"></a><span class="w">        </span><span class="p">,.</span><span class="n">reset_i</span><span class="w">    </span><span class="p">(</span><span class="n">reset_i</span><span class="p">)</span>
+<a id="l-560" name="l-560"></a><span class="w">    </span><span class="c1">// All wormhole header flits are stored inside bsg_channel_tunnel, which</span>
+<a id="l-561" name="l-561"></a><span class="w">    </span><span class="c1">// returns a header's credit when the header is dequeued (below), before</span>
+<a id="l-562" name="l-562"></a><span class="w">    </span><span class="c1">// the packet's payload flits have left the ififo. So, besides the payloads</span>
+<a id="l-563" name="l-563"></a><span class="w">    </span><span class="c1">// of the up to remote_credits_p packets whose headers still hold credits,</span>
+<a id="l-564" name="l-564"></a><span class="w">    </span><span class="c1">// the ififo must hold what remains of the payload of the packet being</span>
+<a id="l-565" name="l-565"></a><span class="w">    </span><span class="c1">// sent on link_o, a total of ((remote_credits_p+1) * max_payload_flits_p).</span>
+<a id="l-566" name="l-566"></a><span class="w">    </span><span class="c1">// With less space, a consumer that stalls in the middle of a packet fills</span>
+<a id="l-567" name="l-567"></a><span class="w">    </span><span class="c1">// the ififo and blocks multi_data_i for every channel.</span>
+<a id="l-568" name="l-568"></a><span class="w">    </span><span class="c1">// bsg_fifo_1r1w_large requires an even number of elements.</span>
+<a id="l-569" name="l-569"></a><span class="w">    </span><span class="k">localparam</span><span class="w"> </span><span class="n">ififo_els_lp</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">remote_credits_p</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">max_payload_flits_p</span><span class="p">;</span>
+<a id="l-570" name="l-570"></a><span class="w">    </span><span class="k">localparam</span><span class="w"> </span><span class="n">ififo_large_els_lp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ififo_els_lp</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">ififo_els_lp</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
 <a id="l-571" name="l-571"></a>
-<a id="l-572" name="l-572"></a><span class="w">        </span><span class="p">,.</span><span class="n">ready_and_o</span><span class="p">(</span><span class="n">ififo_ready_and_lo</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
-<a id="l-573" name="l-573"></a><span class="w">        </span><span class="p">,.</span><span class="n">data_i</span><span class="w">     </span><span class="p">(</span><span class="n">multi_data_i</span><span class="p">)</span>
-<a id="l-574" name="l-574"></a><span class="w">        </span><span class="p">,.</span><span class="n">v_i</span><span class="w">        </span><span class="p">(</span><span class="n">ififo_valid_li</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
-<a id="l-575" name="l-575"></a>
-<a id="l-576" name="l-576"></a><span class="w">        </span><span class="p">,.</span><span class="n">v_o</span><span class="w">        </span><span class="p">(</span><span class="n">ififo_valid_lo</span><span class="p">)</span>
-<a id="l-577" name="l-577"></a><span class="w">        </span><span class="p">,.</span><span class="n">data_o</span><span class="w">     </span><span class="p">(</span><span class="n">ififo_data_lo</span><span class="p">)</span>
-<a id="l-578" name="l-578"></a><span class="w">        </span><span class="p">,.</span><span class="n">yumi_i</span><span class="w">     </span><span class="p">(</span><span class="n">ififo_yumi_li</span><span class="p">)</span>
-<a id="l-579" name="l-579"></a><span class="w">        </span><span class="p">);</span>
-<a id="l-580" name="l-580"></a><span class="w">      </span><span class="k">end</span>
-<a id="l-581" name="l-581"></a><span class="w">    </span><span class="k">else</span>
-<a id="l-582" name="l-582"></a><span class="w">      </span><span class="k">begin</span><span class="o">:</span><span class="w"> </span><span class="n">pseudo_large</span>
-<a id="l-583" name="l-583"></a><span class="w">        </span><span class="n">bsg_fifo_1r1w_pseudo_large</span><span class="w"> </span>
-<a id="l-584" name="l-584"></a><span class="w">       </span><span class="p">#(.</span><span class="n">width_p</span><span class="w"> </span><span class="p">(</span><span class="n">width_p</span><span class="p">)</span>
-<a id="l-585" name="l-585"></a><span class="w">        </span><span class="p">,.</span><span class="n">els_p</span><span class="w">   </span><span class="p">(</span><span class="n">remote_credits_p</span><span class="o">*</span><span class="n">max_payload_flits_p</span><span class="p">)</span>
-<a id="l-586" name="l-586"></a><span class="w">        </span><span class="p">)</span><span class="w"> </span><span class="n">ififo</span>
-<a id="l-587" name="l-587"></a><span class="w">        </span><span class="p">(.</span><span class="n">clk_i</span><span class="w">      </span><span class="p">(</span><span class="n">clk_i</span><span class="p">)</span>
-<a id="l-588" name="l-588"></a><span class="w">        </span><span class="p">,.</span><span class="n">reset_i</span><span class="w">    </span><span class="p">(</span><span class="n">reset_i</span><span class="p">)</span>
-<a id="l-589" name="l-589"></a>
-<a id="l-590" name="l-590"></a><span class="w">        </span><span class="p">,.</span><span class="n">ready_and_o</span><span class="p">(</span><span class="n">ififo_ready_and_lo</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
-<a id="l-591" name="l-591"></a><span class="w">        </span><span class="p">,.</span><span class="n">data_i</span><span class="w">     </span><span class="p">(</span><span class="n">multi_data_i</span><span class="p">)</span>
-<a id="l-592" name="l-592"></a><span class="w">        </span><span class="p">,.</span><span class="n">v_i</span><span class="w">        </span><span class="p">(</span><span class="n">ififo_valid_li</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
-<a id="l-593" name="l-593"></a>
-<a id="l-594" name="l-594"></a><span class="w">        </span><span class="p">,.</span><span class="n">v_o</span><span class="w">        </span><span class="p">(</span><span class="n">ififo_valid_lo</span><span class="p">)</span>
-<a id="l-595" name="l-595"></a><span class="w">        </span><span class="p">,.</span><span class="n">data_o</span><span class="w">     </span><span class="p">(</span><span class="n">ififo_data_lo</span><span class="p">)</span>
-<a id="l-596" name="l-596"></a><span class="w">        </span><span class="p">,.</span><span class="n">yumi_i</span><span class="w">     </span><span class="p">(</span><span class="n">ififo_yumi_li</span><span class="p">)</span>
-<a id="l-597" name="l-597"></a><span class="w">        </span><span class="p">);</span>
-<a id="l-598" name="l-598"></a><span class="w">      </span><span class="k">end</span>
-<a id="l-599" name="l-599"></a><span class="w">    </span>
-<a id="l-600" name="l-600"></a><span class="w">    </span><span class="kt">logic</span><span class="w"> </span><span class="p">[</span><span class="n">len_width_p</span><span class="o">-</span><span class="mi">1</span><span class="o">:</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="n">icount_r</span><span class="p">;</span>
-<a id="l-601" name="l-601"></a><span class="w">    </span><span class="kt">logic</span><span class="w"> </span><span class="n">icount_r_is_min_lo</span><span class="p">,</span><span class="w"> </span><span class="n">icount_set_lo</span><span class="p">,</span><span class="w"> </span><span class="n">icount_down_lo</span><span class="p">;</span>
-<a id="l-602" name="l-602"></a><span class="w">    </span>
-<a id="l-603" name="l-603"></a><span class="w">    </span><span class="c1">// Update counter only when packet flit dequeues from fifo</span>
-<a id="l-604" name="l-604"></a><span class="w">    </span><span class="c1">// Set counter value to "wormhole packet len" when current flit is header flit</span>
-<a id="l-605" name="l-605"></a><span class="w">    </span><span class="k">assign</span><span class="w"> </span><span class="n">icount_set_lo</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="n">yumi_li</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">icount_r_is_min_lo</span><span class="p">;</span>
-<a id="l-606" name="l-606"></a><span class="w">    </span><span class="k">assign</span><span class="w"> </span><span class="n">icount_down_lo</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">yumi_li</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="o">~</span><span class="n">icount_r_is_min_lo</span><span class="p">;</span>
-<a id="l-607" name="l-607"></a><span class="w">    </span><span class="k">assign</span><span class="w"> </span><span class="n">icount_r_is_min_lo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">icount_r</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">counter_min_value_lp</span><span class="p">);</span>
+<a id="l-572" name="l-572"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">use_pseudo_large_fifo_p</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<a id="l-573" name="l-573"></a><span class="w">      </span><span class="k">begin</span><span class="o">:</span><span class="w"> </span><span class="n">use_large</span>
+<a id="l-574" name="l-574"></a><span class="w">        </span><span class="n">bsg_fifo_1r1w_large</span><span class="w"> </span>
+<a id="l-575" name="l-575"></a><span class="w">       </span><span class="p">#(.</span><span class="n">width_p</span><span class="p">(</span><span class="n">width_p</span><span class="p">)</span>
+<a id="l-576" name="l-576"></a><span class="w">        </span><span class="p">,.</span><span class="n">els_p</span><span class="w">  </span><span class="p">(</span><span class="n">ififo_large_els_lp</span><span class="p">)</span>
+<a id="l-577" name="l-577"></a><span class="w">        </span><span class="p">)</span><span class="w"> </span><span class="n">ififo</span>
+<a id="l-578" name="l-578"></a><span class="w">        </span><span class="p">(.</span><span class="n">clk_i</span><span class="w">      </span><span class="p">(</span><span class="n">clk_i</span><span class="p">)</span>
+<a id="l-579" name="l-579"></a><span class="w">        </span><span class="p">,.</span><span class="n">reset_i</span><span class="w">    </span><span class="p">(</span><span class="n">reset_i</span><span class="p">)</span>
+<a id="l-580" name="l-580"></a>
+<a id="l-581" name="l-581"></a><span class="w">        </span><span class="p">,.</span><span class="n">ready_and_o</span><span class="p">(</span><span class="n">ififo_ready_and_lo</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+<a id="l-582" name="l-582"></a><span class="w">        </span><span class="p">,.</span><span class="n">data_i</span><span class="w">     </span><span class="p">(</span><span class="n">multi_data_i</span><span class="p">)</span>
+<a id="l-583" name="l-583"></a><span class="w">        </span><span class="p">,.</span><span class="n">v_i</span><span class="w">        </span><span class="p">(</span><span class="n">ififo_valid_li</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+<a id="l-584" name="l-584"></a>
+<a id="l-585" name="l-585"></a><span class="w">        </span><span class="p">,.</span><span class="n">v_o</span><span class="w">        </span><span class="p">(</span><span class="n">ififo_valid_lo</span><span class="p">)</span>
+<a id="l-586" name="l-586"></a><span class="w">        </span><span class="p">,.</span><span class="n">data_o</span><span class="w">     </span><span class="p">(</span><span class="n">ififo_data_lo</span><span class="p">)</span>
+<a id="l-587" name="l-587"></a><span class="w">        </span><span class="p">,.</span><span class="n">yumi_i</span><span class="w">     </span><span class="p">(</span><span class="n">ififo_yumi_li</span><span class="p">)</span>
+<a id="l-588" name="l-588"></a><span class="w">        </span><span class="p">);</span>
+<a id="l-589" name="l-589"></a><span class="w">      </span><span class="k">end</span>
+<a id="l-590" name="l-590"></a><span class="w">    </span><span class="k">else</span>
+<a id="l-591" name="l-591"></a><span class="w">      </span><span class="k">begin</span><span class="o">:</span><span class="w"> </span><span class="n">pseudo_large</span>
+<a id="l-592" name="l-592"></a><span class="w">        </span><span class="n">bsg_fifo_1r1w_pseudo_large</span><span class="w"> </span>
+<a id="l-593" name="l-593"></a><span class="w">       </span><span class="p">#(.</span><span class="n">width_p</span><span class="w"> </span><span class="p">(</span><span class="n">width_p</span><span class="p">)</span>
+<a id="l-594" name="l-594"></a><span class="w">        </span><span class="p">,.</span><span class="n">els_p</span><span class="w">   </span><span class="p">(</span><span class="n">ififo_els_lp</span><span class="p">)</span>
+<a id="l-595" name="l-595"></a><span class="w">        </span><span class="p">)</span><span class="w"> </span><span class="n">ififo</span>
+<a id="l-596" name="l-596"></a><span class="w">        </span><span class="p">(.</span><span class="n">clk_i</span><span class="w">      </span><span class="p">(</span><span class="n">clk_i</span><span class="p">)</span>
+<a id="l-597" name="l-597"></a><span class="w">        </span><span class="p">,.</span><span class="n">reset_i</span><span class="w">    </span><span class="p">(</span><span class="n">reset_i</span><span class="p">)</span>
+<a id="l-598" name="l-598"></a>
+<a id="l-599" name="l-599"></a><span class="w">        </span><span class="p">,.</span><span class="n">ready_and_o</span><span class="p">(</span><span class="n">ififo_ready_and_lo</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+<a id="l-600" name="l-600"></a><span class="w">        </span><span class="p">,.</span><span class="n">data_i</span><span class="w">     </span><span class="p">(</span><span class="n">multi_data_i</span><span class="p">)</span>
+<a id="l-601" name="l-601"></a><span class="w">        </span><span class="p">,.</span><span class="n">v_i</span><span class="w">        </span><span class="p">(</span><span class="n">ififo_valid_li</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+<a id="l-602" name="l-602"></a>
+<a id="l-603" name="l-603"></a><span class="w">        </span><span class="p">,.</span><span class="n">v_o</span><span class="w">        </span><span class="p">(</span><span class="n">ififo_valid_lo</span><span class="p">)</span>
+<a id="l-604" name="l-604"></a><span class="w">        </span><span class="p">,.</span><span class="n">data_o</span><span class="w">     </span><span class="p">(</span><span class="n">ififo_data_lo</span><span class="p">)</span>
+<a id="l-605" name="l-605"></a><span class="w">        </span><span class="p">,.</span><span class="n">yumi_i</span><span class="w">     </span><span class="p">(</span><span class="n">ififo_yumi_li</span><span class="p">)</span>
+<a id="l-606" name="l-606"></a><span class="w">        </span><span class="p">);</span>
+<a id="l-607" name="l-607"></a><span class="w">      </span><span class="k">end</span>
 <a id="l-608" name="l-608"></a><span class="w">    </span>
-<a id="l-609" name="l-609"></a><span class="w">    </span><span class="n">bsg_counter_set_down</span>
-<a id="l-610" name="l-610"></a><span class="w">   </span><span class="p">#(.</span><span class="n">width_p</span><span class="w">   </span><span class="p">(</span><span class="n">len_width_p</span><span class="p">)</span>
-<a id="l-611" name="l-611"></a><span class="w">    </span><span class="p">,.</span><span class="n">init_val_p</span><span class="p">(</span><span class="n">counter_min_value_lp</span><span class="p">)</span>
-<a id="l-612" name="l-612"></a><span class="w">    </span><span class="p">,.</span><span class="n">set_and_down_exclusive_p</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-<a id="l-613" name="l-613"></a><span class="w">    </span><span class="p">)</span>
-<a id="l-614" name="l-614"></a><span class="w">    </span><span class="n">icount</span>
-<a id="l-615" name="l-615"></a><span class="w">    </span><span class="p">(.</span><span class="n">clk_i</span><span class="w">    </span><span class="p">(</span><span class="n">clk_i</span><span class="p">)</span>
-<a id="l-616" name="l-616"></a><span class="w">    </span><span class="p">,.</span><span class="n">reset_i</span><span class="w">  </span><span class="p">(</span><span class="n">reset_i</span><span class="p">)</span>
-<a id="l-617" name="l-617"></a><span class="w">    </span><span class="p">,.</span><span class="n">set_i</span><span class="w">    </span><span class="p">(</span><span class="n">icount_set_lo</span><span class="p">)</span>
-<a id="l-618" name="l-618"></a><span class="w">    </span><span class="p">,.</span><span class="n">val_i</span><span class="w">    </span><span class="p">(</span><span class="n">inside_data_lo</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">len</span><span class="p">)</span>
-<a id="l-619" name="l-619"></a><span class="w">    </span><span class="p">,.</span><span class="n">down_i</span><span class="w">   </span><span class="p">(</span><span class="n">icount_down_lo</span><span class="p">)</span>
-<a id="l-620" name="l-620"></a><span class="w">    </span><span class="p">,.</span><span class="n">count_r_o</span><span class="p">(</span><span class="n">icount_r</span><span class="p">)</span>
-<a id="l-621" name="l-621"></a><span class="w">    </span><span class="p">);</span>
-<a id="l-622" name="l-622"></a><span class="w">    </span>
-<a id="l-623" name="l-623"></a><span class="w">    </span><span class="c1">// Mux merging header flit and data flit</span>
-<a id="l-624" name="l-624"></a><span class="w">    </span><span class="k">assign</span><span class="w"> </span><span class="n">v_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">icount_r_is_min_lo</span><span class="p">)</span><span class="o">?</span><span class="w"> </span><span class="n">inside_valid_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ififo_valid_lo</span><span class="p">;</span>
-<a id="l-625" name="l-625"></a><span class="w">    </span><span class="k">assign</span><span class="w"> </span><span class="n">data_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">icount_r_is_min_lo</span><span class="p">)</span><span class="o">?</span><span class="w"> </span><span class="n">inside_data_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w">  </span><span class="o">:</span><span class="w"> </span><span class="n">ififo_data_lo</span><span class="p">;</span>
-<a id="l-626" name="l-626"></a><span class="w">    </span>
-<a id="l-627" name="l-627"></a><span class="w">    </span><span class="k">assign</span><span class="w"> </span><span class="n">ififo_yumi_li</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">icount_r_is_min_lo</span><span class="p">)</span><span class="o">?</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">yumi_li</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
-<a id="l-628" name="l-628"></a><span class="w">    </span><span class="k">assign</span><span class="w"> </span><span class="n">inside_yumi_li</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">icount_r_is_min_lo</span><span class="p">)</span><span class="o">?</span><span class="w"> </span><span class="n">yumi_li</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<a id="l-629" name="l-629"></a><span class="w">  </span>
-<a id="l-630" name="l-630"></a><span class="w">  </span><span class="k">end</span>
-<a id="l-631" name="l-631"></a><span class="w">  </span>
-<a id="l-632" name="l-632"></a><span class="cm">/*************************** Debugging Information ****************************/</span>
-<a id="l-633" name="l-633"></a><span class="w">  </span>
-<a id="l-634" name="l-634"></a><span class="no">`ifndef</span><span class="w"> </span><span class="n">BSG_HIDE_FROM_SYNTHESIS</span>
-<a id="l-635" name="l-635"></a><span class="w">  </span><span class="k">initial</span><span class="w"> </span>
-<a id="l-636" name="l-636"></a><span class="w">  </span><span class="k">begin</span>
-<a id="l-637" name="l-637"></a><span class="w">  </span>
-<a id="l-638" name="l-638"></a><span class="w">    </span><span class="k">assert</span><span class="w"> </span><span class="p">(</span><span class="n">reserved_width_p</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">tag_width_lp</span><span class="p">)</span>
-<a id="l-639" name="l-639"></a><span class="w">    </span><span class="k">else</span><span class="w"> </span>
-<a id="l-640" name="l-640"></a><span class="w">      </span><span class="k">begin</span><span class="w"> </span>
-<a id="l-641" name="l-641"></a><span class="w">        </span><span class="p">$</span><span class="n">error</span><span class="p">(</span><span class="s">"Wormhole packet reserved width %d is smaller than channel tunnel tag width %d. Please increase reserved width."</span><span class="p">,</span><span class="w"> </span><span class="n">reserved_width_p</span><span class="p">,</span><span class="w"> </span><span class="n">tag_width_lp</span><span class="p">);</span>
-<a id="l-642" name="l-642"></a><span class="w">        </span><span class="p">$</span><span class="n">finish</span><span class="p">;</span>
-<a id="l-643" name="l-643"></a><span class="w">      </span><span class="k">end</span>
-<a id="l-644" name="l-644"></a>
-<a id="l-645" name="l-645"></a><span class="w">  </span><span class="k">end</span>
-<a id="l-646" name="l-646"></a><span class="no">`endif</span>
-<a id="l-647" name="l-647"></a>
-<a id="l-648" name="l-648"></a><span class="k">endmodule</span>
-<a id="l-649" name="l-649"></a>
-<a id="l-650" name="l-650"></a><span class="no">`BSG_ABSTRACT_MODULE</span><span class="p">(</span><span class="n">bsg_channel_tunnel_wormhole</span><span class="p">)</span>
+<a id="l-609" name="l-609"></a><span class="w">    </span><span class="kt">logic</span><span class="w"> </span><span class="p">[</span><span class="n">len_width_p</span><span class="o">-</span><span class="mi">1</span><span class="o">:</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="n">icount_r</span><span class="p">;</span>
+<a id="l-610" name="l-610"></a><span class="w">    </span><span class="kt">logic</span><span class="w"> </span><span class="n">icount_r_is_min_lo</span><span class="p">,</span><span class="w"> </span><span class="n">icount_set_lo</span><span class="p">,</span><span class="w"> </span><span class="n">icount_down_lo</span><span class="p">;</span>
+<a id="l-611" name="l-611"></a><span class="w">    </span>
+<a id="l-612" name="l-612"></a><span class="w">    </span><span class="c1">// Update counter only when packet flit dequeues from fifo</span>
+<a id="l-613" name="l-613"></a><span class="w">    </span><span class="c1">// Set counter value to "wormhole packet len" when current flit is header flit</span>
+<a id="l-614" name="l-614"></a><span class="w">    </span><span class="k">assign</span><span class="w"> </span><span class="n">icount_set_lo</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="n">yumi_li</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">icount_r_is_min_lo</span><span class="p">;</span>
+<a id="l-615" name="l-615"></a><span class="w">    </span><span class="k">assign</span><span class="w"> </span><span class="n">icount_down_lo</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">yumi_li</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="o">~</span><span class="n">icount_r_is_min_lo</span><span class="p">;</span>
+<a id="l-616" name="l-616"></a><span class="w">    </span><span class="k">assign</span><span class="w"> </span><span class="n">icount_r_is_min_lo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">icount_r</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">counter_min_value_lp</span><span class="p">);</span>
+<a id="l-617" name="l-617"></a><span class="w">    </span>
+<a id="l-618" name="l-618"></a><span class="w">    </span><span class="n">bsg_counter_set_down</span>
+<a id="l-619" name="l-619"></a><span class="w">   </span><span class="p">#(.</span><span class="n">width_p</span><span class="w">   </span><span class="p">(</span><span class="n">len_width_p</span><span class="p">)</span>
+<a id="l-620" name="l-620"></a><span class="w">    </span><span class="p">,.</span><span class="n">init_val_p</span><span class="p">(</span><span class="n">counter_min_value_lp</span><span class="p">)</span>
+<a id="l-621" name="l-621"></a><span class="w">    </span><span class="p">,.</span><span class="n">set_and_down_exclusive_p</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<a id="l-622" name="l-622"></a><span class="w">    </span><span class="p">)</span>
+<a id="l-623" name="l-623"></a><span class="w">    </span><span class="n">icount</span>
+<a id="l-624" name="l-624"></a><span class="w">    </span><span class="p">(.</span><span class="n">clk_i</span><span class="w">    </span><span class="p">(</span><span class="n">clk_i</span><span class="p">)</span>
+<a id="l-625" name="l-625"></a><span class="w">    </span><span class="p">,.</span><span class="n">reset_i</span><span class="w">  </span><span class="p">(</span><span class="n">reset_i</span><span class="p">)</span>
+<a id="l-626" name="l-626"></a><span class="w">    </span><span class="p">,.</span><span class="n">set_i</span><span class="w">    </span><span class="p">(</span><span class="n">icount_set_lo</span><span class="p">)</span>
+<a id="l-627" name="l-627"></a><span class="w">    </span><span class="p">,.</span><span class="n">val_i</span><span class="w">    </span><span class="p">(</span><span class="n">inside_data_lo</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">len</span><span class="p">)</span>
+<a id="l-628" name="l-628"></a><span class="w">    </span><span class="p">,.</span><span class="n">down_i</span><span class="w">   </span><span class="p">(</span><span class="n">icount_down_lo</span><span class="p">)</span>
+<a id="l-629" name="l-629"></a><span class="w">    </span><span class="p">,.</span><span class="n">count_r_o</span><span class="p">(</span><span class="n">icount_r</span><span class="p">)</span>
+<a id="l-630" name="l-630"></a><span class="w">    </span><span class="p">);</span>
+<a id="l-631" name="l-631"></a><span class="w">    </span>
+<a id="l-632" name="l-632"></a><span class="w">    </span><span class="c1">// Mux merging header flit and data flit</span>
+<a id="l-633" name="l-633"></a><span class="w">    </span><span class="k">assign</span><span class="w"> </span><span class="n">v_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">icount_r_is_min_lo</span><span class="p">)</span><span class="o">?</span><span class="w"> </span><span class="n">inside_valid_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ififo_valid_lo</span><span class="p">;</span>
+<a id="l-634" name="l-634"></a><span class="w">    </span><span class="k">assign</span><span class="w"> </span><span class="n">data_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">icount_r_is_min_lo</span><span class="p">)</span><span class="o">?</span><span class="w"> </span><span class="n">inside_data_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w">  </span><span class="o">:</span><span class="w"> </span><span class="n">ififo_data_lo</span><span class="p">;</span>
+<a id="l-635" name="l-635"></a><span class="w">    </span>
+<a id="l-636" name="l-636"></a><span class="w">    </span><span class="k">assign</span><span class="w"> </span><span class="n">ififo_yumi_li</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">icount_r_is_min_lo</span><span class="p">)</span><span class="o">?</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">yumi_li</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<a id="l-637" name="l-637"></a><span class="w">    </span><span class="k">assign</span><span class="w"> </span><span class="n">inside_yumi_li</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">icount_r_is_min_lo</span><span class="p">)</span><span class="o">?</span><span class="w"> </span><span class="n">yumi_li</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<a id="l-638" name="l-638"></a><span class="w">  </span>
+<a id="l-639" name="l-639"></a><span class="w">  </span><span class="k">end</span>
+<a id="l-640" name="l-640"></a><span class="w">  </span>
+<a id="l-641" name="l-641"></a><span class="cm">/*************************** Debugging Information ****************************/</span>
+<a id="l-642" name="l-642"></a><span class="w">  </span>
+<a id="l-643" name="l-643"></a><span class="no">`ifndef</span><span class="w"> </span><span class="n">BSG_HIDE_FROM_SYNTHESIS</span>
+<a id="l-644" name="l-644"></a><span class="w">  </span><span class="k">initial</span><span class="w"> </span>
+<a id="l-645" name="l-645"></a><span class="w">  </span><span class="k">begin</span>
+<a id="l-646" name="l-646"></a><span class="w">  </span>
+<a id="l-647" name="l-647"></a><span class="w">    </span><span class="k">assert</span><span class="w"> </span><span class="p">(</span><span class="n">reserved_width_p</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">tag_width_lp</span><span class="p">)</span>
+<a id="l-648" name="l-648"></a><span class="w">    </span><span class="k">else</span><span class="w"> </span>
+<a id="l-649" name="l-649"></a><span class="w">      </span><span class="k">begin</span><span class="w"> </span>
+<a id="l-650" name="l-650"></a><span class="w">        </span><span class="p">$</span><span class="n">error</span><span class="p">(</span><span class="s">"Wormhole packet reserved width %d is smaller than channel tunnel tag width %d. Please increase reserved width."</span><span class="p">,</span><span class="w"> </span><span class="n">reserved_width_p</span><span class="p">,</span><span class="w"> </span><span class="n">tag_width_lp</span><span class="p">);</span>
+<a id="l-651" name="l-651"></a><span class="w">        </span><span class="p">$</span><span class="n">finish</span><span class="p">;</span>
+<a id="l-652" name="l-652"></a><span class="w">      </span><span class="k">end</span>
+<a id="l-653" name="l-653"></a>
+<a id="l-654" name="l-654"></a><span class="w">  </span><span class="k">end</span>
+<a id="l-655" name="l-655"></a><span class="no">`endif</span>
+<a id="l-656" name="l-656"></a>
+<a id="l-657" name="l-657"></a><span class="k">endmodule</span>
+<a id="l-658" name="l-658"></a>
+<a id="l-659" name="l-659"></a><span class="no">`BSG_ABSTRACT_MODULE</span><span class="p">(</span><span class="n">bsg_channel_tunnel_wormhole</span><span class="p">)</span>
 </pre></div></td></tr></table></div>
 
   </body>
